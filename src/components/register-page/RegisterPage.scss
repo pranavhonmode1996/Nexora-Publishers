@@ -1,0 +1,73 @@
+.register-page { min-height:100vh; color:#181c1c; background:#f6faf9; }
+.register-header { display:flex; max-width:1280px; align-items:center; justify-content:space-between; margin:0 auto; padding:1rem clamp(1.5rem,5vw,4rem); }
+.register-brand { display:inline-flex; align-items:center; gap:.55rem; color:inherit; font-size:1rem; font-weight:700; text-decoration:none; }
+.register-brand__mark { display:grid; width:36px; height:36px; place-items:center; border-radius:50%; color:#fff; background:#005f5b; font:700 1.25rem var(--font-display),Georgia,serif; }
+.register-theme { display:grid; width:40px; height:40px; place-items:center; border:0; border-radius:50%; color:#354441; background:#ebefed; cursor:pointer; }
+.register-theme svg { width:20px; height:20px; fill:currentColor; }
+.register-main { width:min(100% - 2rem,768px); margin:0 auto; padding:1rem 0 3rem; }
+.register-card { display:flex; flex-direction:column; gap:1.5rem; padding:clamp(1.25rem,4vw,2rem); border:1px solid rgba(110,121,120,.2); border-radius:20px; background:#fff; box-shadow:0 16px 44px rgba(30,50,45,.07); }
+.register-intro { display:flex; flex-direction:column; gap:.45rem; }
+.register-progress { height:7px; overflow:hidden; margin-bottom:.4rem; border-radius:999px; background:#ebefed; }
+.register-progress span { display:block; width:66.67%; height:100%; border-radius:inherit; background:#005f5b; }
+.register-intro h1 { margin:0; color:#202927; font:600 clamp(1.7rem,4vw,2.1rem)/1.2 var(--font-display),Georgia,serif; }
+.register-intro p { margin:0; color:#52605e; font-size:.87rem; line-height:1.6; }
+.register-section { display:flex; flex-direction:column; gap:.9rem; padding-top:1.15rem; border-top:1px solid #e8eeec; }
+.register-intro + .register-section { padding-top:0; border-top:0; }
+.register-section h2 { margin:0; color:#263330; font-size:.94rem; font-weight:700; }
+.register-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem 1rem; }
+.register-field { display:flex; min-width:0; flex-direction:column; gap:.42rem; color:#35423e; font-size:.76rem; font-weight:600; }
+.register-field input,.register-field select,.register-search input,.register-interest-add input { width:100%; min-height:44px; padding:.65rem .8rem; border:1px solid #cbd7d4; border-radius:10px; color:#26332f; background:#f1f4f3; font:400 .78rem var(--font-body),Arial,sans-serif; }
+.register-field input::placeholder,.register-search input::placeholder,.register-interest-add input::placeholder { color:#8a9692; }
+.register-password { gap:.42rem; }
+.register-password label { font-weight:600; }
+.register-password small { color:#788581; font-size:.65rem; font-weight:400; }
+.password-strength { display:flex; align-items:center; gap:.55rem; color:#0f766e; font-size:.66rem; }
+.password-strength__bar { height:5px; flex:1; border-radius:999px; background:#e1e9e6; }
+.password-strength__bar--needs-work { background:linear-gradient(90deg,#b45309 34%,#e1e9e6 34%); }
+.password-strength__bar--good { background:linear-gradient(90deg,#0f766e 66%,#e1e9e6 66%); }
+.password-strength__bar--strong { background:#0f766e; }
+.password-strength__bar--not-set { background:#e1e9e6; }
+.register-search { position:relative; display:flex; align-items:center; }
+.register-search > svg { position:absolute; left:.75rem; width:19px; height:19px; fill:#65716d; }
+.register-search input { min-height:40px; padding-left:2.4rem; font-size:.75rem; }
+.register-journal-list { display:flex; flex-direction:column; gap:.45rem; }
+.register-journal-option { display:flex; min-height:48px; align-items:center; gap:.65rem; padding:.65rem .8rem; border:1px solid #e2e9e6; border-radius:10px; color:#394641; background:#f8faf9; cursor:pointer; font-size:.74rem; }
+.register-journal-option input { position:absolute; width:1px; height:1px; opacity:0; }
+.register-journal-option > span:nth-of-type(1) { flex:1; }
+.register-radio-indicator { display:grid; width:18px; height:18px; flex:0 0 auto; place-items:center; border:1px solid #aebbb6; border-radius:50%; color:white; font-size:.7rem; }
+.register-journal-option.is-selected { border-color:#98c8c1; color:#1b3934; background:#edf7f4; }
+.register-journal-option.is-selected .register-radio-indicator { border-color:#005f5b; background:#005f5b; }
+.register-journal-option:focus-within { outline:3px solid rgba(0,95,91,.23); outline-offset:2px; }
+.register-no-results { margin:0; padding:.8rem; color:#65716d; font-size:.75rem; }
+.register-role-list { display:flex; flex-wrap:wrap; gap:.65rem 1rem; padding:.3rem 0; }
+.register-role-list label,.register-consents label { display:flex; align-items:flex-start; gap:.5rem; color:#43514c; font-size:.72rem; line-height:1.5; }
+.register-role-list input,.register-consents input { width:16px; height:16px; flex:0 0 auto; margin:0; accent-color:#005f5b; }
+.register-interests { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; padding-top:.25rem; }
+.register-interests__label { color:#65716d; font-size:.7rem; }
+.register-interest-chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.register-interest-chip { display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .55rem .35rem .7rem; border-radius:999px; color:#394641; background:#fff; font-size:.68rem; }
+.register-interest-chip button { display:grid; width:20px; height:20px; place-items:center; border:0; border-radius:50%; color:#65716d; background:transparent; cursor:pointer; font-size:1rem; }
+.register-interest-add { display:flex; gap:.35rem; }
+.register-interest-add input { width:145px; min-height:32px; padding:.35rem .55rem; background:#fff; font-size:.68rem; }
+.register-interest-add button { border:0; color:#005f5b; background:transparent; font-size:.68rem; font-weight:700; cursor:pointer; }
+.register-interest-add button:disabled { color:#9aa5a1; cursor:not-allowed; }
+.register-consents { display:flex; flex-direction:column; gap:.7rem; }
+.register-consents a,.register-actions a { color:#005f5b; font-weight:700; text-decoration:none; }
+.register-consents a:hover,.register-actions a:hover { text-decoration:underline; }
+.register-notice { margin:0; padding:.75rem .9rem; border-radius:10px; color:#3c514b; background:#eef6f2; font-size:.74rem; line-height:1.5; }
+.register-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+.register-actions p { margin:0; color:#65716d; font-size:.76rem; }
+.register-submit { display:inline-flex; min-height:46px; align-items:center; justify-content:center; gap:.65rem; padding:.7rem 1.7rem; border:0; border-radius:999px; color:#fff; background:#005f5b; font:700 .77rem var(--font-body),Arial,sans-serif; cursor:pointer; }
+.register-submit:hover { background:#004b47; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+html[data-theme='dark'] .register-page { color:#dfe8e5; background:#101817; }
+html[data-theme='dark'] .register-card { border-color:#344440; background:#1b2623; }
+html[data-theme='dark'] .register-intro h1,html[data-theme='dark'] .register-section h2 { color:#e7efec; }
+html[data-theme='dark'] .register-intro p,html[data-theme='dark'] .register-field,html[data-theme='dark'] .register-role-list label,html[data-theme='dark'] .register-consents label,html[data-theme='dark'] .register-actions p { color:#b2c2bd; }
+html[data-theme='dark'] .register-section { border-color:#344440; }
+html[data-theme='dark'] .register-field input,html[data-theme='dark'] .register-field select,html[data-theme='dark'] .register-search input,html[data-theme='dark'] .register-interest-add input { color:#e7efec; background:#202d29; border-color:#4c605a; }
+html[data-theme='dark'] .register-journal-option { color:#dfe8e5; background:#202d29; border-color:#344440; }
+html[data-theme='dark'] .register-journal-option.is-selected { background:#183a35; border-color:#437c73; }
+html[data-theme='dark'] .register-interest-chip { color:#dfe8e5; background:#263632; }
+html[data-theme='dark'] .register-theme { color:#e7efec; background:#263632; }
+@media(max-width:620px) { .register-main { width:min(100% - 1rem,768px); padding-top:.35rem; }.register-card { gap:1.15rem; padding:1.15rem; border-radius:15px; }.register-fields { grid-template-columns:1fr; }.register-actions { align-items:stretch; flex-direction:column; }.register-submit { width:100%; }.register-header { padding-inline:1rem; } }

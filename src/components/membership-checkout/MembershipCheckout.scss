@@ -1,0 +1,49 @@
+.checkout-page { min-height:100vh; color:#181c1c; background:#f6faf9; }
+.checkout-header { display:flex; min-height:62px; align-items:center; justify-content:space-between; padding:.7rem clamp(1rem,5vw,4rem); border-bottom:1px solid #d9e5e3; background:#fff; }
+.checkout-brand { display:flex; align-items:center; gap:.6rem; color:#26332f; font-size:.98rem; font-weight:700; text-decoration:none; }
+.checkout-brand > span { display:grid; width:36px; height:36px; place-items:center; border-radius:50%; color:#fff; background:#005f5b; font:700 1.2rem var(--font-display),Georgia,serif; }
+.checkout-theme { display:grid; width:40px; height:40px; place-items:center; border:0; border-radius:50%; color:#35423e; background:#edf1f0; cursor:pointer; }
+.checkout-theme svg { width:19px; height:19px; fill:currentColor; }
+.checkout-main { display:flex; max-width:1280px; flex-direction:column; gap:1.25rem; margin:0 auto; padding:2rem clamp(1rem,5vw,4rem) 3rem; }
+.checkout-stepper { display:grid; width:min(100%,500px); grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; }
+.checkout-stepper span { display:flex; min-height:38px; align-items:center; justify-content:center; padding:.5rem .75rem; border-radius:999px; color:#66736e; background:#e9efed; font-size:.65rem; font-weight:600; }
+.checkout-stepper .is-complete,.checkout-stepper .is-current { color:#fff; background:#005f5b; }
+.checkout-layout { display:grid; grid-template-columns:minmax(0,7fr) minmax(300px,5fr); align-items:start; gap:1.25rem; }
+.checkout-form-column { display:flex; flex-direction:column; gap:1rem; }
+.checkout-card,.checkout-summary { border:1px solid #e1e9e6; border-radius:13px; background:#fff; }
+.checkout-card { display:flex; flex-direction:column; gap:.9rem; padding:1.2rem; }
+.checkout-card h1 { margin:0; color:#263330; font:700 1.25rem/1.2 var(--font-display),Georgia,serif; }
+.checkout-plan-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+.checkout-plan-options button { display:flex; min-height:82px; flex-direction:column; align-items:flex-start; justify-content:center; gap:.35rem; padding:.8rem; border:1px solid #cbd7d4; border-radius:11px; color:#35423e; background:#fff; text-align:left; cursor:pointer; }
+.checkout-plan-options button.is-selected { border:2px solid #005f5b; background:#f1f8f6; }
+.checkout-plan-options strong { font-size:.76rem; }
+.checkout-plan-options span { color:#697673; font-size:.67rem; }
+.checkout-plan-note { margin:0; color:#788581; font-size:.63rem; }
+.checkout-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; }
+.checkout-field { display:flex; min-width:0; flex-direction:column; gap:.4rem; color:#35423e; font-size:.67rem; font-weight:700; }
+.checkout-field input,.checkout-field select { width:100%; min-height:42px; padding:.6rem .7rem; border:1px solid #cbd7d4; border-radius:9px; color:#26332f; background:#f1f4f3; font:400 .68rem var(--font-body),Arial,sans-serif; }
+.checkout-summary { position:sticky; top:1.5rem; display:flex; flex-direction:column; gap:.9rem; padding:1.35rem; box-shadow:0 8px 28px rgba(25,45,39,.08); }
+.checkout-summary h2 { margin:0; color:#263330; font-size:.92rem; }
+.checkout-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; color:#35423e; font-size:.7rem; }
+.checkout-discount { color:#0f766e; }
+.checkout-coupon { display:flex; gap:.4rem; }
+.checkout-coupon input { min-width:0; min-height:38px; flex:1; padding:.55rem .65rem; border:1px solid #cbd7d4; border-radius:8px; color:#26332f; background:#f1f4f3; font:400 .66rem var(--font-body),Arial,sans-serif; }
+.checkout-coupon button { min-width:62px; padding:.5rem .7rem; border:1px solid #cbd7d4; border-radius:999px; color:#35423e; background:#fff; font:600 .63rem var(--font-body),Arial,sans-serif; cursor:pointer; }
+.checkout-total { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding-top:.8rem; border-top:1px solid #e1e9e6; color:#263330; font:700 1rem var(--font-display),Georgia,serif; }
+.checkout-total strong { font-size:1.4rem; font-variant-numeric:tabular-nums; }
+.checkout-purchase { min-height:46px; border:0; border-radius:999px; color:#fff; background:#005f5b; font:700 .72rem var(--font-body),Arial,sans-serif; cursor:pointer; }
+.checkout-purchase:hover { background:#004b47; }
+.checkout-guarantee { margin:0; color:#6d7975; font-size:.62rem; text-align:center; }
+.checkout-notice { margin:0; padding:.65rem .75rem; border-radius:8px; color:#42534d; background:#eef6f2; font-size:.64rem; line-height:1.5; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+html[data-theme='dark'] .checkout-page { color:#dfe8e5; background:#101817; }
+html[data-theme='dark'] .checkout-header,html[data-theme='dark'] .checkout-card,html[data-theme='dark'] .checkout-summary { border-color:#344440; background:#1b2623; }
+html[data-theme='dark'] .checkout-brand,html[data-theme='dark'] .checkout-card h1,html[data-theme='dark'] .checkout-summary h2,html[data-theme='dark'] .checkout-total { color:#e7efec; }
+html[data-theme='dark'] .checkout-field { color:#dfe8e5; }
+html[data-theme='dark'] .checkout-field input,html[data-theme='dark'] .checkout-field select,html[data-theme='dark'] .checkout-coupon input { color:#e7efec; background:#202d29; border-color:#4c605a; }
+html[data-theme='dark'] .checkout-plan-options button { color:#dfe8e5; background:#202d29; border-color:#4c605a; }
+html[data-theme='dark'] .checkout-plan-options button.is-selected { border-color:#7cd6cf; background:#183a35; }
+html[data-theme='dark'] .checkout-coupon button { color:#dfe8e5; background:#202d29; border-color:#4c605a; }
+html[data-theme='dark'] .checkout-theme { color:#e7efec; background:#263632; }
+@media(max-width:850px) { .checkout-layout { grid-template-columns:1fr; }.checkout-summary { position:static; } }
+@media(max-width:580px) { .checkout-main { padding:1.25rem 1rem 2rem; }.checkout-details-grid { grid-template-columns:1fr; }.checkout-plan-options { grid-template-columns:1fr; }.checkout-plan-options button { min-height:68px; } }

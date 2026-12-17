@@ -1,0 +1,6 @@
+import Link from 'next/link';
+import './SiteFooter.scss';
+
+export function SiteFooter() {
+  return <footer className="site-footer"><div className="site-footer__grid"><div className="site-footer__about"><Link className="brand" href="/"><span className="brand__mark" aria-hidden="true">S</span><span>Scholara</span></Link><p>Open-access scholarly publishing built for speed, rigor, and global discovery.</p><a href="mailto:editorial@scholara.org">editorial@scholara.org</a></div><div><h2>Publish</h2><Link href="#journals">Our journals</Link><Link href="#process">Article process</Link><Link href="#process">Author guidelines</Link><Link href="#membership">Membership</Link></div><div><h2>Policies</h2><Link href="#policies">Peer review</Link><Link href="#policies">Publishing ethics</Link><Link href="#policies">Privacy &amp; terms</Link></div><div><h2>Journal alerts</h2><p>Monthly special issues and calls for papers.</p><form className="newsletter" action="#newsletter"><label className="visually-hidden" htmlFor="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autoComplete="email" placeholder="you@university.edu" required /><button type="submit">Subscribe</button></form></div></div><div className="site-footer__bottom"><span>© 2026 Scholara Publishing</span><span>Open access. Better discovery.</span></div></footer>;
+}

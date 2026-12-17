@@ -1,0 +1,10 @@
+.membership-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.membership-card { padding: 2rem; border: 1px solid var(--line); border-radius: 18px; background: white; }
+.membership-card--featured { border-color: #75aaa4; background: linear-gradient(150deg, #f0f8f6, white 65%); }
+.membership-card__type { margin: 0 0 .75rem; color: var(--primary); font-size: .65rem; font-weight: 700; letter-spacing: .12em; }
+.membership-card h3 { margin: 0; font: 700 2rem/1.1 var(--font-display), Georgia, serif; }
+.membership-card__description { margin: .7rem 0 1.2rem; color: var(--muted); font-size: .85rem; }
+.membership-card ul { display: flex; flex-direction: column; gap: .8rem; min-height: 110px; padding: 0; margin: 0 0 1.5rem; list-style: none; }
+.membership-card li { display: flex; align-items: flex-start; gap: .6rem; color: #3e4948; font-size: .8rem; line-height: 1.5; }
+.membership-card li span { color: var(--primary); font-weight: 700; }
+@media (max-width: 650px) { .membership-grid { grid-template-columns: 1fr; } .membership-card { padding: 1.4rem; } }

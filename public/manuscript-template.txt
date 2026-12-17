@@ -1,0 +1,49 @@
+SCHolara MANUSCRIPT TEMPLATE
+
+TITLE
+[Enter a concise manuscript title]
+
+AUTHORS AND AFFILIATIONS
+[Author name] — [Department, Institution, City, Country]
+Corresponding author: [Name, email, ORCID]
+
+ABSTRACT
+Background:
+Methods:
+Results:
+Conclusions:
+
+KEYWORDS
+[3–8 keywords]
+
+1. INTRODUCTION
+[Describe background, rationale, and objectives.]
+
+2. METHODS
+[Describe study design, participants, procedures, and analysis. Include ethics approval and consent statements where applicable.]
+
+3. RESULTS
+[Present results in a clear sequence. Refer to tables and figures.]
+
+4. DISCUSSION
+[Interpret the findings, limitations, and implications.]
+
+5. CONCLUSIONS
+[State the main conclusions.]
+
+DECLARATIONS
+Funding:
+Conflicts of interest:
+Data availability:
+Ethics approval and consent to participate:
+Author contributions:
+Acknowledgements:
+
+REFERENCES
+[Use Vancouver style. Number references in order of first appearance.]
+
+TABLES
+[Place each editable table with a descriptive title.]
+
+FIGURE LEGENDS
+[Provide a numbered legend for every figure. Submit image files separately at the required resolution.]
