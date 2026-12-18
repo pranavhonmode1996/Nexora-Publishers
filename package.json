@@ -13,11 +13,16 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@hookform/resolvers": "^7.0.22",
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
+    "firebase": "^12.6.0",
+    "firebase-admin": "^13.6.1",
     "next": "^16.5.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -27,5 +32,9 @@
     "eslint-config-next": "^16.5.2",
     "sass": "^1.109.0",
     "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "@firebase/app": "0.14.6",
+    "@firebase/component": "0.7.0"
   }
 }

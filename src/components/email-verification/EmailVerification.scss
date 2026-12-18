@@ -1,0 +1,104 @@
+.email-verification {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  color: #181c1c;
+  background: #fff;
+  font-family: var(--font-body), Arial, sans-serif;
+}
+
+.email-verification__card {
+  display: flex;
+  width: min(460px, 100%);
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 40px;
+  border: 1px solid #d9e5e3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(24, 28, 28, .08);
+}
+
+.email-verification__icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 50%;
+  color: #005f5b;
+  background: #ccfbf1;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.email-verification__eyebrow {
+  margin: 24px 0 8px;
+  color: #005f5b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.email-verification h1 {
+  margin: 0;
+  font: 700 34px/40px var(--font-display), Georgia, serif;
+}
+
+.email-verification__card > p:not(.email-verification__eyebrow) {
+  margin: 12px 0 0;
+  color: #52605e;
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.email-verification__card .email-verification__notice {
+  padding: 12px;
+  border-radius: 8px;
+  color: #78350f;
+  background: #fef3c7;
+}
+
+.email-verification__primary,
+.email-verification__secondary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 14px/20px var(--font-body), Arial, sans-serif;
+  cursor: pointer;
+}
+
+.email-verification__primary {
+  color: #fff;
+  background: #005f5b;
+}
+
+.email-verification__secondary {
+  margin-top: 10px;
+  border: 1px solid #bdc9c7;
+  color: #005f5b;
+  background: #fff;
+}
+
+.email-verification__primary:disabled,
+.email-verification__secondary:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.email-verification__back {
+  align-self: center;
+  margin-top: 22px;
+  color: #005f5b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .email-verification { padding: 16px; }
+  .email-verification__card { padding: 28px 24px; }
+}

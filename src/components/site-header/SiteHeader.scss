@@ -12,3 +12,12 @@
 @media(max-width:520px) { .site-header__actions { gap:.4rem; }.register-link { display:none; }.site-header__actions .action-link { padding:.55rem .65rem;font-size:.62rem; }.login-link { font-size:.65rem; } }
 
 .site-nav a[aria-current="page"] { color:var(--primary);font-weight:700; }
+.account-menu { position:relative; color:#3e4948;font-size:.7rem;font-weight:600; }
+.account-menu summary { display:flex;align-items:center;gap:.45rem;max-width:220px;cursor:pointer;list-style:none; }
+.account-menu summary::-webkit-details-marker { display:none; }
+.account-menu summary > span:last-child { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.account-menu__avatar { display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border-radius:50%;color:#fff;background:var(--primary);font-size:.8rem; }
+.account-menu__panel { position:absolute;top:calc(100% + .65rem);right:0;z-index:30;display:flex;min-width:160px;flex-direction:column;gap:.25rem;padding:.4rem;border:1px solid #d9e5e3;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(24,28,28,.14); }
+.account-menu__panel a,.account-menu__panel button { display:block;padding:.6rem .7rem;border:0;border-radius:6px;color:#34413d;background:transparent;font:600 .68rem var(--font-body),Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer; }
+.account-menu__panel :is(a,button):hover { color:var(--primary);background:#f1f4f3; }
+.account-menu__panel button:disabled { opacity:.6;cursor:wait; }

@@ -71,3 +71,6 @@ html[data-theme='dark'] .register-journal-option.is-selected { background:#183a3
 html[data-theme='dark'] .register-interest-chip { color:#dfe8e5; background:#263632; }
 html[data-theme='dark'] .register-theme { color:#e7efec; background:#263632; }
 @media(max-width:620px) { .register-main { width:min(100% - 1rem,768px); padding-top:.35rem; }.register-card { gap:1.15rem; padding:1.15rem; border-radius:15px; }.register-fields { grid-template-columns:1fr; }.register-actions { align-items:stretch; flex-direction:column; }.register-submit { width:100%; }.register-header { padding-inline:1rem; } }
+.auth-field-error { color:#ba1a1a;font-size:.63rem;line-height:1.4; }
+.register-notice--error { color:#881337;background:#ffe4e6; }
+.register-submit:disabled { opacity:.65;cursor:wait; }

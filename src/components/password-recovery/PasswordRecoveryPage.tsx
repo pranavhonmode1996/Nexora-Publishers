@@ -1,7 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { confirmPasswordReset, verifyPasswordResetCode } from 'firebase/auth';
+import { requestPasswordReset } from '@/lib/firebase/actions';
+import { getFirebaseAuth } from '@/lib/firebase/client';
 import './PasswordRecoveryPage.scss';
 
 export function PasswordRecoveryPage() {
@@ -11,6 +14,8 @@ export function PasswordRecoveryPage() {
   const [requestNotice, setRequestNotice] = useState('');
   const [resendNotice, setResendNotice] = useState('');
   const [passwordNotice, setPasswordNotice] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetReady, setResetReady] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const strength = newPassword.length >= 12 && /[A-Z]/.test(newPassword) && /\d/.test(newPassword) && /[^A-Za-z0-9]/.test(newPassword)
     ? 'Strong'
@@ -23,16 +28,57 @@ export function PasswordRecoveryPage() {
     setTheme(nextTheme);
     document.documentElement.dataset.theme = nextTheme;
   };
-  const requestReset = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('oobCode');
+    if (params.get('mode') !== 'resetPassword' || !code) return;
+    setResetCode(code);
+    verifyPasswordResetCode(getFirebaseAuth(), code)
+      .then((verifiedEmail) => { setEmail(verifiedEmail); setResetReady(true); })
+      .catch(() => setPasswordNotice('This reset link is invalid or expired. Request a new password reset email.'));
+  }, []);
+
+  const requestReset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setRequestNotice('Password recovery is not connected yet. No reset email was sent.');
+    setRequestNotice('');
+    try {
+      await requestPasswordReset(email);
+      setRequestNotice('If an account matches this email, Firebase will send a password reset link shortly.');
+    } catch {
+      setRequestNotice('We could not request a reset right now. Check the email and try again shortly.');
+    }
   };
-  const resendLink = () => setResendNotice('Resending is not connected yet. No email was sent.');
-  const updatePassword = (event: FormEvent<HTMLFormElement>) => {
+  const resendLink = async () => {
+    setResendNotice('');
+    try {
+      await requestPasswordReset(email);
+      setResendNotice('If an account matches this email, a new reset link has been sent.');
+    } catch {
+      setResendNotice('We could not resend the link right now. Try again shortly.');
+    }
+  };
+  const updatePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setPasswordNotice(newPassword === repeatPassword
-      ? 'Password reset is not connected yet. Your password was not changed.'
-      : 'The passwords do not match. Check both fields and try again.');
+    if (!resetReady || !resetCode) {
+      setPasswordNotice('Open a valid reset link from your email before choosing a new password.');
+      return;
+    }
+    if (newPassword.length < 8 || !/[a-z]/.test(newPassword) || !/[A-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      setPasswordNotice('Use at least 8 characters, including uppercase, lowercase, and a number.');
+      return;
+    }
+    if (newPassword !== repeatPassword) {
+      setPasswordNotice('The passwords do not match. Check both fields and try again.');
+      return;
+    }
+    try {
+      await confirmPasswordReset(getFirebaseAuth(), resetCode, newPassword);
+      setPasswordNotice('Your password has been updated. You can now sign in.');
+      setResetReady(false);
+      setResetCode('');
+    } catch {
+      setPasswordNotice('This reset link is invalid or expired. Request a new password reset email.');
+    }
   };
 
   return <div className="recovery-page">
@@ -86,7 +132,7 @@ export function PasswordRecoveryPage() {
               <small id="recovery-password-hint">Use 8 or more characters.</small>
               <label htmlFor="repeat-new-password">Repeat password</label>
               <input id="repeat-new-password" name="repeatPassword" type="password" autoComplete="new-password" required minLength={8} value={repeatPassword} onChange={event => setRepeatPassword(event.target.value)} aria-invalid={repeatPassword.length > 0 && newPassword !== repeatPassword} placeholder="Re-enter your password" />
-              <button className="recovery-primary" type="submit">Update password</button>
+              <button className="recovery-primary" type="submit" disabled={!resetReady}>Update password</button>
               {passwordNotice && <p className="recovery-notice" role="status">{passwordNotice}</p>}
             </form>
           </div>
