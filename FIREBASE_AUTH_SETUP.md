@@ -1,6 +1,6 @@
 # Firebase Authentication setup
 
-The application uses Firebase Authentication for email/password and Google sign-in. Firebase Admin verifies ID tokens and issues a five-day or one-day `httpOnly` session cookie. Registration profile data is stored under `users/{uid}/profile` in Realtime Database. Public registration can assign only `AUTHOR` or `REVIEWER`; staff roles must be granted by a trusted administrator.
+The application uses Firebase Authentication for email/password and Google sign-in. Firebase Admin verifies ID tokens and issues a five-day or one-day `httpOnly` session cookie. Registration profile data is stored under `users/{uid}/profile` in Realtime Database. Public registration can assign only `AUTHOR` or `REVIEWER`; staff roles must be granted by a trusted administrator. Password reset codes, expiration, single-use validation, and password updates are managed by Firebase Authentication.
 
 ## Local configuration
 
@@ -18,8 +18,10 @@ Set `APP_URL` to the application origin. Restart the Next.js server after changi
 
 1. In Authentication → Sign-in method, enable **Email/Password** and **Google**. Set a support email for Google sign-in.
 2. In Authentication → Settings → Authorized domains, add `localhost` and the production hostname.
-3. In Authentication → Templates, set the action URL to `http://localhost:3000/verify-email` for local development, and to `https://your-host/verify-email` in production. The handler applies verification codes and forwards password reset codes to the existing `/forgot-password` screen.
-4. Confirm the Realtime Database for this project is enabled at the configured database URL. Profile writes are made by the server Admin SDK; no client database permissions are needed for this flow.
+3. In Authentication → Settings, enable email enumeration protection. The application returns the same generic response for registered and unregistered emails; Firebase's setting also reduces account discovery through its Auth API.
+4. In Authentication → Templates, configure the email verification handler for `http://localhost:3000/verify-email` locally and `https://your-host/verify-email` in production. Configure the password reset handler for `http://localhost:3000/reset-password` and `https://your-host/reset-password`, respectively. Reset links are validated through Firebase and then applied by Firebase Auth.
+5. Firebase's built-in password reset email template is shared across account providers. Add a line directing users who normally sign in with Google to continue using Google; a provider-specific email requires a custom Firebase email sender/extension.
+6. Confirm the Realtime Database for this project is enabled at the configured database URL. Profile writes are made by the server Admin SDK; no client database permissions are needed for this flow.
 
 ## Run
 
@@ -36,7 +38,12 @@ npm run dev
 - Try signing in with a wrong password and with an unverified account; the app uses a generic credential error and offers verification resend.
 - Sign in with Google and confirm the account lands on the dashboard allowed by its custom role.
 - Request a password reset, open the action link, and set a new password.
+- Request a reset for a real password account and for a made-up email; both responses must show the same generic confirmation.
+- Follow the reset link, set a password satisfying the displayed rules, then confirm the old password fails and the new password succeeds at `/login`.
+- Reopen the same reset link and confirm it shows the expired/invalid state. Repeat with an expired Firebase action code.
+- Request reset for a Google-only account. The Firebase-managed email template is shared across providers, so it should include a note for Google users to sign in with Google.
+- Make more than three reset requests for one email in an hour and more than ten from one IP in an hour; subsequent requests should be rate limited with the same generic response.
 - Visit a dashboard while signed out and while signed in with the wrong role; check redirects.
 - Use the account menu to sign out and confirm the protected dashboard redirects again.
 
-The sign-in, registration, and Firebase session endpoints also have a small in-memory IP/email attempt limiter. Firebase Auth has its own abuse controls; production deployments with multiple app instances should add a shared limiter if a strict cross-instance quota is required.
+The sign-in, registration, password-reset request, and password-reset confirmation endpoints also have in-memory attempt limits. Firebase Auth has its own abuse controls; production deployments with multiple app instances should use a shared rate-limit store if strict cross-instance quotas are required.

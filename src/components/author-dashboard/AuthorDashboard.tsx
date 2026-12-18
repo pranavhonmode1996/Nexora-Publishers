@@ -1,23 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import type { AuthorActivity, AuthorManuscript, AuthorNotification, AuthorTask } from '@/lib/data/author';
 import './AuthorDashboard.scss';
 
+type DashboardStats = { total: number; active: number; underReview: number; revisionRequested: number; accepted: number; published: number; drafts: number };
+type DashboardSubmission = AuthorManuscript & { updatedLabel: string };
+type DashboardActivity = AuthorActivity & { createdLabel: string };
+type DashboardMembership = { id: string; planName: string; status: string; expiresAt: number; benefits: string[]; daysRemaining: number } | null;
+type Props = {
+  userName: string;
+  userAvatar: string;
+  stats: DashboardStats;
+  submissions: DashboardSubmission[];
+  notifications: AuthorNotification[];
+  unreadCount: number;
+  activity: DashboardActivity[];
+  membership: DashboardMembership;
+  tasks: AuthorTask[];
+};
+
 const nav = [
-  { icon: 'dashboard', label: 'Dashboard', href: '/dashboard/author', active: true },
-  { icon: 'description', label: 'My Submissions', href: '#submissions' },
+  { icon: 'dashboard', label: 'Dashboard', href: '/dashboard/author' },
+  { icon: 'description', label: 'My Submissions', href: '/dashboard/author/submissions' },
   { icon: 'upload', label: 'New Submission', href: '/dashboard/author/new-submission' },
   { icon: 'receipt', label: 'Invoices', href: '/dashboard/author/invoices' },
   { icon: 'membership', label: 'Membership', href: '/dashboard/author/membership' },
-  { icon: 'notifications', label: 'Notifications', href: '#activity' },
-  { icon: 'person', label: 'Profile', href: '#profile' },
+  { icon: 'notifications', label: 'Notifications', href: '/dashboard/author#activity' },
+  { icon: 'person', label: 'Profile', href: '/dashboard/author#profile' },
   { icon: 'help', label: 'Help', href: '/contact' },
-];
-const submissions = [
-  { title: 'Liquid Biopsy Panels in Stage I NSCLC', journal: 'J. Cancer Research', stage: 'Production', tone: 'green', activity: '2h ago', action: 'Track', href: '#submission', actionHref: '#submission' },
-  { title: 'Adaptive Dose Escalation in Phase II Trials', journal: 'J. Cancer Research', stage: 'Revision Needed', tone: 'orange', activity: '1d ago', action: 'Respond', href: '/dashboard/author/submissions/SCH-2026-815', actionHref: '/dashboard/author/submissions/SCH-2026-815/revision' },
-  { title: 'Automated Histopathology Segmentation', journal: 'Applied Neural Eng.', stage: 'Under Review', tone: 'blue', activity: '3d ago', action: 'Track', href: '#submission', actionHref: '#submission' },
 ];
 
 const iconPaths: Record<string, string> = {
@@ -41,29 +54,89 @@ function Icon({ name, className = '' }: { name: string; className?: string }) {
   return <svg className={`dashboard-icon ${className}`} aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d={iconPaths[name]} /></svg>;
 }
 
-export function AuthorDashboard() {
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('') || 'A';
+}
+
+function statusBadge(status: AuthorManuscript['status']) {
+  const labels: Record<AuthorManuscript['status'], string> = {
+    DRAFT: 'Draft', SUBMITTED: 'Submitted', UNDER_REVIEW: 'Under Review', REVISION_REQUESTED: 'Revision Needed',
+    ACCEPTED: 'Accepted', REJECTED: 'Rejected', PUBLISHED: 'Published', WITHDRAWN: 'Withdrawn',
+  };
+  const tone = status === 'PUBLISHED' || status === 'ACCEPTED' ? 'green' : status === 'REVISION_REQUESTED' ? 'orange' : 'blue';
+  return { label: labels[status], tone };
+}
+
+export function AuthorDashboard({ userName, userAvatar, stats, submissions, notifications: initialNotifications, unreadCount: initialUnread, activity, membership, tasks }: Props) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [notifications, setNotifications] = useState(initialNotifications);
+  const [unreadCount, setUnreadCount] = useState(initialUnread);
   const toggleTheme = () => {
     const next = !darkMode;
     setDarkMode(next);
     document.documentElement.dataset.theme = next ? 'dark' : 'light';
   };
+
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch('/api/notifications/unread-count', { cache: 'no-store' });
+        if (response.ok) {
+          const result = await response.json() as { unreadCount?: number };
+          if (typeof result.unreadCount === 'number') setUnreadCount(result.unreadCount);
+        }
+      } catch { /* Keep the last known count when temporarily offline. */ }
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => { setNotifications(initialNotifications); setUnreadCount(initialUnread); }, [initialNotifications, initialUnread]);
+
+  const openNotification = async (notification: AuthorNotification) => {
+    if (!notification.isRead) {
+      const response = await fetch(`/api/notifications/${encodeURIComponent(notification.id)}/read`, { method: 'PATCH' });
+      if (response.ok) {
+        setNotifications((items) => items.map((item) => item.id === notification.id ? { ...item, isRead: true } : item));
+        setUnreadCount((count) => Math.max(0, count - 1));
+      }
+    }
+    setNotificationOpen(false);
+    router.push(notification.href || '/dashboard/author#activity');
+  };
+
+  const markAllRead = async () => {
+    const response = await fetch('/api/notifications/read-all', { method: 'POST' });
+    if (response.ok) {
+      setNotifications((items) => items.map((item) => ({ ...item, isRead: true })));
+      setUnreadCount(0);
+    }
+  };
+
+  const statusSummary = `${stats.underReview} manuscripts under review and ${tasks.length} action items require your attention.`;
+  const remainingDays = membership?.daysRemaining ?? 0;
+
   return <div className="author-dashboard">
     <aside className={`dashboard-sidebar${menuOpen ? ' dashboard-sidebar--open' : ''}`}>
       <Link className="dashboard-brand" href="/"><span aria-hidden="true">S</span>Scholara</Link>
       <Link className="dashboard-create" href="/dashboard/author/new-submission"><span aria-hidden="true">＋</span>Create / Submit</Link>
-      <nav aria-label="Author dashboard navigation">{nav.map(item => <Link className={item.active ? 'is-active' : ''} href={item.href} key={item.label} aria-current={item.active ? 'page' : undefined}><Icon name={item.icon} />{item.label}{item.label === 'Notifications' && <i aria-label="3 unread">3</i>}</Link>)}</nav>
-      <div className="dashboard-account"><span className="dashboard-avatar"><img src="/images/avatar-marcus.jpg" alt="" /></span><span><strong>Marcus Vance</strong><small>Author account</small></span><button type="button" aria-label="Account options">⌄</button></div>
+      <nav aria-label="Author dashboard navigation">{nav.map((item) => {
+        const active = item.href === '/dashboard/author' ? pathname === item.href : item.href.includes('#') ? false : pathname.startsWith(item.href);
+        return <Link className={active ? 'is-active' : ''} href={item.href} key={item.label} aria-current={active ? 'page' : undefined}><Icon name={item.icon} />{item.label}{item.label === 'Notifications' && unreadCount > 0 && <i aria-label={`${unreadCount} unread`}>{unreadCount > 99 ? '99+' : unreadCount}</i>}</Link>;
+      })}</nav>
+      <div className="dashboard-account"><span className="dashboard-avatar" aria-hidden="true">{userAvatar ? <img src={userAvatar} alt="" /> : initials(userName)}</span><span><strong>{userName}</strong><small>Author account</small></span><button type="button" aria-label="Account options">⌄</button></div>
     </aside>
     {menuOpen && <button className="dashboard-scrim" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-    <div className="dashboard-main"><header className="dashboard-topbar"><button className="dashboard-menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span aria-hidden="true">☰</span></button><div className="dashboard-breadcrumb"><Link href="/">Scholara</Link><span>/</span><span>Author Dashboard</span></div><div className="dashboard-top-actions"><button type="button" aria-label="Search"><Icon name="search" /></button><button type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}><Icon name="moon" /></button><button type="button" aria-label="Notifications, 3 unread"><Icon name="notifications" /><i /></button><span className="dashboard-top-avatar"><img src="/images/avatar-marcus.jpg" alt="Prof. Marcus Vance" /></span></div></header>
-      <main className="dashboard-content"><section className="dashboard-welcome"><div><h1>Welcome back, Prof. Marcus Vance</h1><p>You have 2 manuscripts in review and 1 galley proof awaiting approval.</p></div><Link className="dashboard-primary-button" href="/dashboard/author/new-submission"><span aria-hidden="true">＋</span> New Submission</Link></section>
-      <section className="dashboard-stat-grid" aria-label="Manuscript summary"><article><Icon className="dashboard-stat-icon dashboard-stat-icon--teal" name="description" /><span>Active</span><strong>4</strong><small>manuscripts</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--blue" name="schedule" /><span>Under Review</span><strong>2</strong><small>awaiting decisions</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--orange" name="edit" /><span>Revision Needed</span><strong>1</strong><small>author action</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--green" name="check" /><span>Accepted</span><strong>1</strong><small>this year</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--purple" name="books" /><span>Published</span><strong>12</strong><small>all time</small></article></section>
-      <div className="dashboard-upper-grid"><section className="dashboard-membership" id="membership"><div className="dashboard-card-heading"><h2>Active Membership</h2><span className="membership-status"><i /> ACTIVE</span></div><div className="membership-plan"><span className="membership-plan__symbol" aria-hidden="true">✦</span><div><strong>ETH/ONC/2027</strong><span>Individual Author Plan (2-Year)</span></div></div><p className="membership-remaining"><strong>318</strong> days remaining <span>· Unlimited APC waivers</span></p><div className="membership-meter"><span /></div><Link href="#membership-details">Manage membership <span aria-hidden="true">→</span></Link></section>
-      <section className="dashboard-tasks"><div className="dashboard-card-heading"><h2>Action required</h2><span className="task-count">2 tasks</span></div><article><span className="task-warning" aria-hidden="true">!</span><div><small>Due in 36h</small><strong>Approve galley proof for #SCH-2026-792</strong><Link href="/dashboard/author/proofs/SCH-2026-792">Review proof →</Link></div></article><article><span className="task-warning" aria-hidden="true">!</span><div><small>Due 24 Dec</small><strong>Submit minor revision for #SCH-2026-815</strong><Link href="/dashboard/author/submissions/SCH-2026-815/revision">Upload revision →</Link></div></article></section></div>
-      <section className="dashboard-submissions" id="submissions"><div className="dashboard-card-heading"><div><h2>My Submissions</h2><p>Track the progress of your manuscripts</p></div><Link href="#all-submissions">View all submissions →</Link></div><div className="submission-table-wrap"><table><thead><tr><th scope="col">MANUSCRIPT</th><th scope="col">JOURNAL</th><th scope="col">STAGE</th><th scope="col">ACTIVITY</th><th scope="col"><span className="visually-hidden">Action</span></th></tr></thead><tbody>{submissions.map(item => <tr key={item.title}><th scope="row"><Link href={item.href}>{item.title}</Link></th><td>{item.journal}</td><td><span className={`submission-stage submission-stage--${item.tone}`}>{item.stage}</span></td><td>{item.activity}</td><td><Link className="submission-action" href={item.actionHref}>{item.action} →</Link></td></tr>)}</tbody></table></div></section>
-      <section className="dashboard-activity" id="activity"><div className="dashboard-card-heading"><h2>Recent activity</h2><Link href="#activity">View all</Link></div><ul><li><span className="activity-dot activity-dot--teal"/><p><strong>Galley proof uploaded</strong> for #SCH-2026-792 <time>2h ago</time></p></li><li><span className="activity-dot activity-dot--blue"/><p><strong>Reviewer 2 submitted report</strong> for #SCH-2026-815 <time>1d ago</time></p></li><li><span className="activity-dot activity-dot--green"/><p><strong>Invoice #INV-9041 waived</strong> via Membership ID <time>4d ago</time></p></li></ul></section>
+    <div className="dashboard-main"><header className="dashboard-topbar"><button className="dashboard-menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><span aria-hidden="true">☰</span></button><div className="dashboard-breadcrumb"><Link href="/">Scholara</Link><span>/</span><span>Author Dashboard</span></div><div className="dashboard-top-actions"><button type="button" aria-label="Search submissions" onClick={() => router.push('/dashboard/author/submissions')}><Icon name="search" /></button><button type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}><Icon name="moon" /></button><div className="dashboard-notification-wrap"><button type="button" aria-label={`Notifications, ${unreadCount} unread`} aria-expanded={notificationOpen} onClick={() => setNotificationOpen((open) => !open)}><Icon name="notifications" />{unreadCount > 0 && <i />}</button>{notificationOpen && <section className="dashboard-notification-menu" aria-label="Recent notifications"><div className="dashboard-notification-menu__heading"><strong>Notifications</strong><button type="button" onClick={markAllRead} disabled={unreadCount === 0}>Mark all read</button></div>{notifications.length ? notifications.map((item) => <button className={`dashboard-notification-item${item.isRead ? '' : ' is-unread'}`} key={item.id} type="button" onClick={() => void openNotification(item)}><strong>{item.title}</strong><span>{item.message}</span></button>) : <p className="dashboard-notification-empty">You’re all caught up.</p>}</section>}</div><span className="dashboard-top-avatar" aria-hidden="true">{userAvatar ? <img src={userAvatar} alt="" /> : initials(userName)}</span></div></header>
+      <main className="dashboard-content"><section className="dashboard-welcome"><div><h1>Welcome back, {userName}</h1><p>{statusSummary}</p></div><Link className="dashboard-primary-button" href="/dashboard/author/new-submission"><span aria-hidden="true">＋</span> New Submission</Link></section>
+      <section className="dashboard-stat-grid" aria-label="Manuscript summary"><article><Icon className="dashboard-stat-icon dashboard-stat-icon--teal" name="description" /><span>Active</span><strong>{stats.active}</strong><small>manuscripts</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--blue" name="schedule" /><span>Under Review</span><strong>{stats.underReview}</strong><small>awaiting decisions</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--orange" name="edit" /><span>Revision Needed</span><strong>{stats.revisionRequested}</strong><small>author action</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--green" name="check" /><span>Accepted</span><strong>{stats.accepted}</strong><small>awaiting next step</small></article><article><Icon className="dashboard-stat-icon dashboard-stat-icon--purple" name="books" /><span>Published</span><strong>{stats.published}</strong><small>all time</small></article></section>
+      <div className="dashboard-upper-grid"><section className="dashboard-membership" id="membership"><div className="dashboard-card-heading"><h2>Active Membership</h2><span className="membership-status"><i /> {membership?.status ? membership.status.toUpperCase() : 'NONE'}</span></div>{membership ? <><div className="membership-plan"><span className="membership-plan__symbol" aria-hidden="true">✦</span><div><strong>{membership.id || membership.planName}</strong><span>{membership.planName}</span></div></div><p className="membership-remaining"><strong>{remainingDays}</strong> days remaining{membership.benefits[0] ? <span> · {membership.benefits[0]}</span> : null}</p><div className="membership-meter"><span style={{ width: `${Math.max(0, Math.min(100, remainingDays / 365 * 100))}%` }} /></div></> : <p className="dashboard-empty-copy">No membership details are linked to this account.</p>}<Link href="/dashboard/author/membership">Manage membership <span aria-hidden="true">→</span></Link></section>
+      <section className="dashboard-tasks"><div className="dashboard-card-heading"><h2>Action required</h2><span className="task-count">{tasks.length} tasks</span></div>{tasks.length ? tasks.slice(0, 3).map((task) => <article key={task.id}><span className="task-warning" aria-hidden="true">!</span><div><small>{task.dueLabel || 'Action needed'}</small><strong>{task.title}</strong><Link href={task.href}>Review →</Link></div></article>) : <p className="dashboard-empty-copy">You have no outstanding author tasks.</p>}</section></div>
+      <section className="dashboard-submissions" id="submissions"><div className="dashboard-card-heading"><div><h2>My Submissions</h2><p>Track the progress of your manuscripts</p></div><Link href="/dashboard/author/submissions">View all submissions →</Link></div><div className="submission-table-wrap"><table><thead><tr><th scope="col">MANUSCRIPT</th><th scope="col">JOURNAL</th><th scope="col">STAGE</th><th scope="col">ACTIVITY</th><th scope="col"><span className="visually-hidden">Action</span></th></tr></thead><tbody>{submissions.length ? submissions.map((item) => { const badge = statusBadge(item.status); return <tr key={item.id}><th scope="row"><Link href={`/dashboard/author/submissions/${encodeURIComponent(item.id)}`}>{item.title}<small className="dashboard-manuscript-number">{item.manuscriptNumber}</small></Link></th><td>{item.journalName}</td><td><span className={`submission-stage submission-stage--${badge.tone}`}>{badge.label}</span></td><td>{item.updatedLabel}</td><td><Link className="submission-action" href={`/dashboard/author/submissions/${encodeURIComponent(item.id)}`}>View →</Link></td></tr>; }) : <tr><td colSpan={5}><div className="dashboard-empty-state"><strong>No submissions yet</strong><span>Your submitted manuscripts will appear here.</span><Link href="/dashboard/author/new-submission">Start a submission →</Link></div></td></tr>}</tbody></table></div></section>
+      <section className="dashboard-activity" id="activity"><div className="dashboard-card-heading"><h2>Recent activity</h2><button className="dashboard-mark-read" type="button" onClick={markAllRead} disabled={unreadCount === 0}>Mark all notifications read</button></div>{activity.length ? <ul>{activity.map((event) => <li key={`${event.manuscriptId}-${event.id}`}><span className={`activity-dot activity-dot--${event.toStatus === 'PUBLISHED' || event.toStatus === 'ACCEPTED' ? 'green' : event.toStatus === 'REVISION_REQUESTED' ? 'teal' : 'blue'}`} /><p><strong>{event.note || `${event.fromStatus ? `${event.fromStatus.replaceAll('_', ' ')} → ` : ''}${event.toStatus.replaceAll('_', ' ')}`}</strong> for <Link href={`/dashboard/author/submissions/${encodeURIComponent(event.manuscriptId)}`}>{event.manuscriptNumber}</Link><time>{event.createdLabel}</time></p></li>)}</ul> : <p className="dashboard-empty-copy">Submission updates will appear here.</p>}</section>
       </main></div>
   </div>;
 }
