@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { ReviewForm } from '@/components/review-form/ReviewForm';
+import { getAssignedReview } from '@/lib/data/reviewer';
+import { requireRole } from '@/lib/firebase/session';
 
 export const metadata: Metadata = {
   title: 'Review Form — Scholara',
@@ -7,6 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ReviewFormPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await requireRole('REVIEWER');
   const { id } = await params;
-  return <ReviewForm reviewId={id} />;
+  const review = await getAssignedReview(session.uid, id);
+  if (!review) notFound();
+  return <ReviewForm review={review} />;
 }

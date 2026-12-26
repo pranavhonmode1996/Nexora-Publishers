@@ -20,6 +20,7 @@
 .submission-detail-card { display:flex; min-width:0; flex-direction:column; gap:.75rem; padding:1.15rem; border:1px solid #e1e9e6; border-radius:12px; background:#fff; }
 .submission-detail-card h2 { margin:0; color:#263330; font-size:.85rem; font-weight:700; }
 .submission-detail-card p { margin:0; color:#596762; font-size:.7rem; line-height:1.6; }
+.submission-decision-letter { border-color:#b9d9d1; background:#f6fbf9; }.submission-detail-decision-label { color:#00655f; font-size:.61rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }.submission-decision-letter > div { white-space:pre-wrap; color:#344541; font-size:.76rem; line-height:1.7; }
 .submission-reviewers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin-top:.1rem; }
 .submission-reviewers > div { display:flex; min-height:44px; align-items:center; justify-content:space-between; gap:.5rem; padding:.65rem .7rem; border-radius:9px; background:#f1f4f3; }
 .submission-reviewers > div > span { color:#35423e; font-size:.67rem; font-weight:600; }
@@ -66,6 +67,7 @@
 .submission-dialog-confirm { border:1px solid #ba1a1a; color:#fff; background:#ba1a1a; }
 html[data-theme='dark'] .submission-detail-heading h1,html[data-theme='dark'] .submission-detail-card h2 { color:#e7efec; }
 html[data-theme='dark'] .submission-detail-card { border-color:#344440; background:#1b2623; }
+html[data-theme='dark'] .submission-decision-letter { border-color:#42665c; background:#1b2d28; }html[data-theme='dark'] .submission-decision-letter > div { color:#d4e2dd; }
 html[data-theme='dark'] .submission-detail-card p,html[data-theme='dark'] .submission-detail-aside .submission-detail-card p,html[data-theme='dark'] .submission-event-list li,html[data-theme='dark'] .submission-reviewers > div > span { color:#c3d0cb; }
 html[data-theme='dark'] .submission-detail-aside .submission-detail-card p strong,html[data-theme='dark'] .submission-file-info strong,html[data-theme='dark'] .submission-withdraw-dialog h2 { color:#e7efec; }
 html[data-theme='dark'] .submission-reviewers > div,html[data-theme='dark'] .submission-files-panel li { background:#202d29; }

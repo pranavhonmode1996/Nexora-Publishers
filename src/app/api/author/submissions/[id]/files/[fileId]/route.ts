@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthorManuscriptFile } from '@/lib/data/author';
-import { getFirebaseAdminStorage } from '@/lib/firebase/admin';
 import { getAuthorApiUser } from '@/lib/server/author-api';
+import { createPrivateRawDownloadUrl } from '@/lib/storage/cloudinary';
 
 export const runtime = 'nodejs';
 
@@ -13,18 +13,9 @@ export async function GET(_request: Request, context: RouteContext<'/api/author/
     return NextResponse.json({ error: 'File not found.' }, { status: 404 });
   }
   const file = await getAuthorManuscriptFile(auth.userId, id, fileId);
-  if (!file || !file.fileUrl.startsWith('gs://')) return NextResponse.json({ error: 'File not found.' }, { status: 404 });
+  if (!file || file.storageProvider !== 'cloudinary' || !file.storagePublicId) return NextResponse.json({ error: 'File not found.' }, { status: 404 });
   try {
-    const location = file.fileUrl.slice('gs://'.length);
-    const separator = location.indexOf('/');
-    if (separator < 1) return NextResponse.json({ error: 'File not found.' }, { status: 404 });
-    const bucketName = location.slice(0, separator);
-    const objectPath = location.slice(separator + 1);
-    const [url] = await getFirebaseAdminStorage().bucket(bucketName).file(objectPath).getSignedUrl({
-      action: 'read',
-      expires: Date.now() + 5 * 60 * 1000,
-      responseDisposition: `attachment; filename="${file.fileName.replace(/["\r\n]/g, '_')}"`,
-    });
+    const url = createPrivateRawDownloadUrl(file.storagePublicId, file.storageFormat, 5 * 60);
     return NextResponse.redirect(url, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch {
     return NextResponse.json({ error: 'Could not prepare this download.' }, { status: 503 });

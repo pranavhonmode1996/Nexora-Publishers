@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { addAuthorManuscriptFile, getAuthorSubmission } from '@/lib/data/author';
-import { getFirebaseAdminStorage } from '@/lib/firebase/admin';
 import { getAuthorApiUser } from '@/lib/server/author-api';
+import { deletePrivateRawAsset, uploadPrivateRawAsset } from '@/lib/storage/cloudinary';
 
 export const runtime = 'nodejs';
 
@@ -52,37 +51,55 @@ export async function POST(request: NextRequest, context: RouteContext<'/api/aut
   }
 
   try {
-    const bucket = getFirebaseAdminStorage().bucket();
     const results = [];
     for (const [index, file] of files.entries()) {
       const fileName = safeName(file.name);
-      const objectPath = `author-submissions/${auth.userId}/${id}/${randomUUID()}-${fileName}`;
-      const storedFile = bucket.file(objectPath);
-      await storedFile.save(Buffer.from(await file.arrayBuffer()), {
-        resumable: false,
-        metadata: {
-          contentType: file.type || 'application/octet-stream',
-          metadata: { ownerUid: auth.userId, submissionId: id },
-        },
+      const asset = await uploadPrivateRawAsset({
+        bytes: Buffer.from(await file.arrayBuffer()),
+        fileName,
+        ownerId: auth.userId,
+        submissionId: id,
+        contentType: file.type || 'application/octet-stream',
       });
       const entry = await addAuthorManuscriptFile(auth.userId, id, {
         fileName,
-        fileUrl: `gs://${bucket.name}/${objectPath}`,
         fileType: typeof types[index] === 'string' && ALLOWED_FILE_TYPES.has(types[index] as string)
           ? types[index] as string
           : index === 0 && submission.files.length === 0 ? 'Article text' : 'Figure',
-        fileSize: file.size,
+        fileSize: asset.bytes,
         version: 1,
         uploadedAt: Date.now(),
+        storageProvider: 'cloudinary',
+        storagePublicId: asset.publicId,
+        storageResourceType: 'raw',
+        storageDeliveryType: 'authenticated',
+        storageFormat: asset.format || fileName.split('.').pop()?.toLowerCase() || '',
       });
       if (!entry) {
-        await storedFile.delete({ ignoreNotFound: true });
+        await deletePrivateRawAsset(asset.publicId);
         return NextResponse.json({ error: 'The draft changed before its file could be saved.' }, { status: 409 });
       }
       results.push(entry);
     }
     return NextResponse.json({ files: results }, { status: 201, headers: { 'Cache-Control': 'private, no-store' } });
-  } catch {
-    return NextResponse.json({ error: 'Could not upload the selected files. Check Firebase Storage configuration and try again.' }, { status: 503 });
+  } catch (error) {
+    const uploadError = error && typeof error === 'object'
+      ? error as { http_code?: number; code?: number | string }
+      : {};
+    const code = Number(uploadError.http_code || uploadError.code || 0);
+    if (error instanceof Error && error.message.includes('CLOUDINARY_URL')) {
+      return NextResponse.json({
+        error: 'Cloudinary is not configured on the server. Set CLOUDINARY_URL in the server environment and restart the app.',
+        code: 'CLOUDINARY_NOT_CONFIGURED',
+      }, { status: 503 });
+    }
+    if (code === 401 || code === 403) {
+      return NextResponse.json({
+        error: 'Cloudinary rejected the server credentials. Check CLOUDINARY_URL in the server environment.',
+        code: 'CLOUDINARY_AUTH_FAILED',
+      }, { status: 503 });
+    }
+    console.error('Author manuscript upload failed:', { code: code || 'unknown' });
+    return NextResponse.json({ error: 'Could not upload the selected files to Cloudinary. Check the server configuration and try again.', code: 'CLOUDINARY_UPLOAD_FAILED' }, { status: 503 });
   }
 }

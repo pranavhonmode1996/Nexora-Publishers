@@ -24,6 +24,7 @@ export function SubmissionDetail({ submission, userName, userAvatar }: { submiss
   const submittedLabel = dateLabel(submission.submittedAt || 0);
   const submittedDateTime = dateTime(submission.submittedAt || 0);
   const canWithdraw = submission.status === 'SUBMITTED' || submission.status === 'UNDER_REVIEW';
+  const decisionLabel = submission.editorialDecision?.decision.replaceAll('_', ' ').toLowerCase();
 
   useEffect(() => {
     if (withdrawOpen) {
@@ -46,7 +47,7 @@ export function SubmissionDetail({ submission, userName, userAvatar }: { submiss
     <div className="submission-detail-page">
       <header className="submission-detail-heading">
         <div>
-          <div className="submission-detail-ident"><span>{id}</span><span className="submission-detail-status">In peer review</span></div>
+          <div className="submission-detail-ident"><span>{id}</span><span className="submission-detail-status">{stage}</span></div>
           <h1>{submission.title || 'Untitled manuscript'}</h1>
           <p>{submission.journalName} <span aria-hidden="true">·</span> {submission.articleType}</p>
         </div>
@@ -66,9 +67,10 @@ export function SubmissionDetail({ submission, userName, userAvatar }: { submiss
         {activeTab === 0 && <div className="submission-detail-grid">
           <div className="submission-detail-main-column">
             <section className="submission-detail-card submission-review-card" aria-labelledby="review-stage-title">
-              <h2 id="review-stage-title">Current stage: Peer Review</h2>
+              <h2 id="review-stage-title">Current stage: {stage}</h2>
               <p>Current status: {stage}. {submission.submittedAt ? <>Submitted <time dateTime={submittedDateTime}>{submittedLabel}</time>.</> : 'This manuscript has not been submitted yet.'}</p>
             </section>
+            {submission.editorialDecision && <section className="submission-detail-card submission-decision-letter" aria-labelledby="editorial-decision-title"><span className="submission-detail-decision-label">EDITORIAL DECISION · {decisionLabel}</span><h2 id="editorial-decision-title">A decision has been recorded</h2><p>Recorded <time dateTime={dateTime(submission.editorialDecision.decidedAt)}>{dateLabel(submission.editorialDecision.decidedAt)}</time>.</p><div>{submission.editorialDecision.letter}</div></section>}
             <section className="submission-detail-card submission-timeline-card" aria-labelledby="event-timeline-title">
               <h2 id="event-timeline-title">Event timeline</h2>
               {submission.history.length ? <ol className="submission-event-list">{submission.history.map((event) => <li key={event.id}><span className="submission-event-dot" aria-hidden="true" /><span className="submission-event-title">{event.note || `${event.fromStatus ? `${event.fromStatus.replaceAll('_', ' ')} → ` : ''}${event.toStatus.replaceAll('_', ' ')}`}<small> · {id}</small></span><time dateTime={dateTime(event.createdAt)}>{dateLabel(event.createdAt)}</time></li>)}</ol> : <p>No status updates are available yet.</p>}

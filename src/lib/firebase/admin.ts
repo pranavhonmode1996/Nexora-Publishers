@@ -3,7 +3,7 @@ import 'server-only';
 import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
-import { getStorage } from 'firebase-admin/storage';
+import { getFirestore } from 'firebase-admin/firestore';
 
 const ADMIN_APP_NAME = 'nexora-publisher-admin';
 
@@ -22,7 +22,7 @@ function getAdminApp() {
     ? cert({ projectId, clientEmail, privateKey })
     : applicationDefault();
 
-  return initializeApp({ credential, projectId, databaseURL, storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }, ADMIN_APP_NAME);
+  return initializeApp({ credential, projectId, databaseURL }, ADMIN_APP_NAME);
 }
 
 export function getFirebaseAdminAuth() {
@@ -33,6 +33,6 @@ export function getFirebaseAdminDatabase() {
   return getDatabase(getAdminApp());
 }
 
-export function getFirebaseAdminStorage() {
-  return getStorage(getAdminApp());
+export function getFirebaseAdminFirestore() {
+  return getFirestore(getAdminApp());
 }

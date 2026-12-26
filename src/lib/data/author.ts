@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { getFirebaseAdminDatabase } from '@/lib/firebase/admin';
-import { getFirebaseAdminStorage } from '@/lib/firebase/admin';
+import { getFirebaseAdminDatabase, getFirebaseAdminFirestore } from '@/lib/firebase/admin';
+import { deletePrivateRawAsset } from '@/lib/storage/cloudinary';
 
 export const MANUSCRIPT_STATUSES = [
   'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'ACCEPTED', 'REJECTED', 'PUBLISHED', 'WITHDRAWN',
@@ -23,6 +23,7 @@ export type AuthorManuscript = {
   updatedAt: number;
   submittedAt: number | null;
   decisionAt: number | null;
+  editorialDecision: AuthorEditorialDecision | null;
   membershipId: string;
   language: string;
   requirements: boolean[];
@@ -31,14 +32,25 @@ export type AuthorManuscript = {
   history: AuthorActivity[];
 };
 
+export type AuthorEditorialDecision = {
+  decision: 'ACCEPT' | 'MINOR_REVISION' | 'MAJOR_REVISION' | 'REJECT';
+  status: 'ACCEPTED' | 'REVISION_REQUESTED' | 'REJECTED';
+  letter: string;
+  decidedAt: number;
+};
+
 export type AuthorManuscriptFile = {
   id: string;
   fileName: string;
-  fileUrl: string;
   fileType: string;
   fileSize: number;
   version: number;
   uploadedAt: number;
+  storageProvider: 'cloudinary';
+  storagePublicId: string;
+  storageResourceType: 'raw';
+  storageDeliveryType: 'authenticated';
+  storageFormat: string;
 };
 
 export type AuthorActivity = {
@@ -113,11 +125,15 @@ function mapFiles(value: unknown): AuthorManuscriptFile[] {
     return {
       id,
       fileName: text(file.fileName),
-      fileUrl: text(file.fileUrl),
       fileType: text(file.fileType),
       fileSize: Number(file.fileSize) || 0,
       version: Number(file.version) || 1,
       uploadedAt: time(file.uploadedAt),
+      storageProvider: 'cloudinary' as const,
+      storagePublicId: text(file.storagePublicId),
+      storageResourceType: 'raw' as const,
+      storageDeliveryType: 'authenticated' as const,
+      storageFormat: text(file.storageFormat),
     };
   }).sort((a, b) => b.uploadedAt - a.uploadedAt);
 }
@@ -145,6 +161,15 @@ function mapManuscript(id: string, raw: unknown, journalNames: Map<string, strin
   const manuscriptNumber = text(item.manuscriptNumber, id);
   const title = text(item.title, 'Untitled manuscript');
   const journalId = text(item.journalId);
+  const rawDecision = record(item.editorialDecision);
+  const validDecision = ['ACCEPT', 'MINOR_REVISION', 'MAJOR_REVISION', 'REJECT'].includes(text(rawDecision.decision));
+  const validDecisionStatus = ['ACCEPTED', 'REVISION_REQUESTED', 'REJECTED'].includes(text(rawDecision.status));
+  const editorialDecision: AuthorEditorialDecision | null = validDecision && validDecisionStatus && text(rawDecision.letter).trim() ? {
+    decision: text(rawDecision.decision) as AuthorEditorialDecision['decision'],
+    status: text(rawDecision.status) as AuthorEditorialDecision['status'],
+    letter: text(rawDecision.letter),
+    decidedAt: time(rawDecision.decidedAt),
+  } : null;
   const base = {
     id,
     manuscriptNumber,
@@ -159,6 +184,7 @@ function mapManuscript(id: string, raw: unknown, journalNames: Map<string, strin
     updatedAt: time(item.updatedAt, time(item.createdAt)),
     submittedAt: item.submittedAt == null ? null : time(item.submittedAt),
     decisionAt: item.decisionAt == null ? null : time(item.decisionAt),
+    editorialDecision,
     membershipId: text(item.membershipId),
     language: text(item.language),
     requirements: Array.isArray(item.requirements) ? item.requirements.map(Boolean) : [],
@@ -185,8 +211,8 @@ async function getManuscriptsMap(userId: string) {
 }
 
 export async function getAuthorProfile(userId: string) {
-  const snapshot = await getFirebaseAdminDatabase().ref(`users/${userId}/profile`).get();
-  const profile = record(snapshot.val());
+  const snapshot = await getFirebaseAdminFirestore().collection('users').doc(userId).get();
+  const profile = record(snapshot.data()?.profile);
   return {
     name: text(profile.name),
     username: text(profile.username),
@@ -389,11 +415,15 @@ export async function getAuthorManuscriptFile(userId: string, submissionId: stri
   return {
     id: fileId,
     fileName: text(value.fileName),
-    fileUrl: text(value.fileUrl),
     fileType: text(value.fileType),
     fileSize: Number(value.fileSize) || 0,
     version: Number(value.version) || 1,
     uploadedAt: time(value.uploadedAt),
+    storageProvider: 'cloudinary',
+    storagePublicId: text(value.storagePublicId),
+    storageResourceType: 'raw',
+    storageDeliveryType: 'authenticated',
+    storageFormat: text(value.storageFormat),
   } satisfies AuthorManuscriptFile;
 }
 
@@ -503,11 +533,7 @@ export async function deleteAuthorDraft(userId: string, submissionId: string) {
     const latest = await ref.get();
     return latest.exists() ? 'FORBIDDEN' as const : 'NOT_FOUND' as const;
   }
-  const bucket = getFirebaseAdminStorage().bucket();
-  await Promise.all(mapFiles(current.files).map(async (file) => {
-    if (!file.fileUrl.startsWith(`gs://${bucket.name}/`)) return;
-    await bucket.file(file.fileUrl.slice(`gs://${bucket.name}/`.length)).delete({ ignoreNotFound: true });
-  }));
+  await Promise.all(mapFiles(current.files).map((file) => deletePrivateRawAsset(file.storagePublicId)));
   return 'DELETED' as const;
 }
 

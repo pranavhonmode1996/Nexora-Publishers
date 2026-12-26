@@ -1,6 +1,6 @@
 # Firebase Authentication setup
 
-The application uses Firebase Authentication for email/password and Google sign-in. Firebase Admin verifies ID tokens and issues a five-day or one-day `httpOnly` session cookie. Registration profile data is stored under `users/{uid}/profile` in Realtime Database. Public registration can assign only `AUTHOR` or `REVIEWER`; staff roles must be granted by a trusted administrator. Password reset codes, expiration, single-use validation, and password updates are managed by Firebase Authentication.
+The application uses Firebase Authentication for email/password and Google sign-in. Firebase Admin verifies ID tokens and issues a five-day or one-day `httpOnly` session cookie. Registration profile data is stored in the Cloud Firestore `users/{uid}` document under its `profile` map. Public registration can assign only `AUTHOR` or `REVIEWER`; staff roles must be granted by a trusted administrator. Password reset codes, expiration, single-use validation, and password updates are managed by Firebase Authentication.
 
 ## Local configuration
 
@@ -21,12 +21,12 @@ Set `APP_URL` to the application origin. Restart the Next.js server after changi
 3. In Authentication → Settings, enable email enumeration protection. The application returns the same generic response for registered and unregistered emails; Firebase's setting also reduces account discovery through its Auth API.
 4. In Authentication → Templates, configure the email verification handler for `http://localhost:3000/verify-email` locally and `https://your-host/verify-email` in production. Configure the password reset handler for `http://localhost:3000/reset-password` and `https://your-host/reset-password`, respectively. Reset links are validated through Firebase and then applied by Firebase Auth.
 5. Firebase's built-in password reset email template is shared across account providers. Add a line directing users who normally sign in with Google to continue using Google; a provider-specific email requires a custom Firebase email sender/extension.
-6. Confirm the Realtime Database for this project is enabled at the configured database URL. Profile writes are made by the server Admin SDK; no client database permissions are needed for this flow.
-7. Enable the Firebase Storage bucket named by `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`. The server Admin SDK uploads manuscript files and issues short-lived, owner-checked download URLs. Grant the service account permission to create, read, and delete bucket objects. Keep client Storage rules closed unless a separate client upload flow is intentionally added.
+6. Confirm Cloud Firestore is enabled in this project. Profile writes are made by the server Admin SDK; no client Firestore permissions are needed for registration.
+7. Set the server-only `CLOUDINARY_URL` in `.env.local` and in your deployment environment. Manuscript files are stored as authenticated Cloudinary raw assets; the server issues owner-checked, five-minute download links. Do not expose this value in a `NEXT_PUBLIC_` variable or commit it.
 
 ## Author submission data
 
-Author data is scoped under `users/{uid}` in Realtime Database. Manuscripts, file metadata, status history, notifications, membership, and action tasks are stored under that user's node. Manuscript file bytes are stored under `author-submissions/{uid}/{manuscriptId}/...` in Firebase Storage. The submission wizard saves drafts to the account, uploads files, and changes a draft to `SUBMITTED` only after the required fields and files are present.
+Registration identity/profile data is stored in Cloud Firestore at `users/{uid}.profile`. Existing author workspace data (manuscripts, file metadata, status history, notifications, membership, and action tasks) remains scoped under `users/{uid}` in Realtime Database. Manuscript file bytes are stored in the Cloudinary `author-submissions/{uid}/{manuscriptId}` folder as authenticated raw assets. The submission wizard saves drafts to the account, uploads files, and changes a draft to `SUBMITTED` only after the required fields and files are present.
 
 ## Run
 
@@ -37,7 +37,7 @@ npm run dev
 
 ## Manual flow checklist
 
-- Register with valid profile details; verify that the Firebase Auth user and `users/{uid}/profile` record are created.
+- Register with valid profile details; verify that the Firebase Auth user and Cloud Firestore `users/{uid}` document with a `profile` map are created.
 - Try a duplicate email, invalid email, weak password, mismatched password, and unchecked terms.
 - Open the verification email, return to `/verify-email`, and confirm that sign-in is then allowed.
 - Try signing in with a wrong password and with an unverified account; the app uses a generic credential error and offers verification resend.

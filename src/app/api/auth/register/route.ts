@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getFirebaseAdminAuth, getFirebaseAdminDatabase } from '@/lib/firebase/admin';
+import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from '@/lib/firebase/admin';
 import { registerProfileSchema } from '@/lib/validations/auth';
 
 export const runtime = 'nodejs';
@@ -27,9 +27,8 @@ export async function POST(request: NextRequest) {
       await adminAuth.setCustomUserClaims(decoded.uid, { ...user.customClaims, role: profile.requestedRole });
     }
 
-    const database = getFirebaseAdminDatabase();
     const now = Date.now();
-    await database.ref(`users/${decoded.uid}/profile`).set({
+    const profileRecord = {
       name: profile.name,
       username: profile.username,
       email: decoded.email?.toLowerCase() ?? null,
@@ -44,7 +43,15 @@ export async function POST(request: NextRequest) {
       termsAcceptedAt: now,
       createdAt: now,
       updatedAt: now,
-    });
+    };
+
+    const userDocument = getFirebaseAdminFirestore().collection('users').doc(decoded.uid);
+    const existingDocument = await userDocument.get();
+    const existingProfile = existingDocument.data()?.profile;
+    const existingCreatedAt = existingProfile && typeof existingProfile.createdAt === 'number'
+      ? existingProfile.createdAt
+      : now;
+    await userDocument.set({ profile: { ...profileRecord, createdAt: existingCreatedAt } }, { merge: true });
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

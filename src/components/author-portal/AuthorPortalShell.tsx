@@ -5,7 +5,7 @@ import Link from 'next/link';
 import './AuthorPortalShell.scss';
 
 type PortalSection = 'dashboard' | 'submissions' | 'new' | 'invoices' | 'membership' | 'notifications' | 'profile' | 'invitations' | 'active' | 'completed' | 'settings' | 'reviewers' | 'issues' | 'reports';
-type Props = { active: PortalSection; children: ReactNode; currentPage: string; variant?: 'author' | 'reviewer' | 'editor'; journalFilter?: string; sectionFilter?: string; onJournalFilterChange?: (value: string) => void; onSectionFilterChange?: (value: string) => void; userName?: string; userAvatar?: string };
+type Props = { active: PortalSection; children: ReactNode; currentPage: string; variant?: 'author' | 'reviewer' | 'editor'; journalFilter?: string; sectionFilter?: string; journalOptions?: string[]; showSectionFilter?: boolean; onJournalFilterChange?: (value: string) => void; onSectionFilterChange?: (value: string) => void; userName?: string; userAvatar?: string };
 
 const authorItems: { id: PortalSection | 'help'; label: string; href: string; icon: string }[] = [
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard/author', icon: 'dashboard' },
@@ -19,7 +19,7 @@ const authorItems: { id: PortalSection | 'help'; label: string; href: string; ic
 ];
 const reviewerItems: { id: PortalSection | 'help'; label: string; href: string; icon: string }[] = [
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard/reviewer', icon: 'dashboard' },
-  { id: 'invitations', label: 'Invitations (2)', href: '#invitations', icon: 'description' },
+  { id: 'invitations', label: 'Invitations', href: '#invitations', icon: 'description' },
   { id: 'active', label: 'Active Reviews', href: '#active', icon: 'upload_file' },
   { id: 'completed', label: 'Completed', href: '#completed', icon: 'membership' },
   { id: 'profile', label: 'Profile', href: '#profile', icon: 'person' },
@@ -50,7 +50,7 @@ function Icon({ name }: { name: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d={paths[name]} /></svg>;
 }
 
-export function AuthorPortalShell({ active, children, currentPage, variant = 'author', journalFilter = 'All Journals', sectionFilter = 'All Sections', onJournalFilterChange, onSectionFilterChange, userName = 'Author', userAvatar = '' }: Props) {
+export function AuthorPortalShell({ active, children, currentPage, variant = 'author', journalFilter = 'All Journals', sectionFilter = 'All Sections', journalOptions, showSectionFilter = true, onJournalFilterChange, onSectionFilterChange, userName = 'Author', userAvatar = '' }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [query, setQuery] = useState('');
@@ -72,7 +72,7 @@ export function AuthorPortalShell({ active, children, currentPage, variant = 'au
       <header className="author-portal__topbar">
         <button className="author-portal__menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>☰</button>
         <div className="author-portal__breadcrumb"><Link href="/">Scholara</Link><span aria-hidden="true">/</span><Link href="/dashboard/author">Author Dashboard</Link><span aria-hidden="true">/</span><span>{currentPage}</span></div>
-        {variant === 'editor' ? <div className="author-portal__filters"><label><span className="visually-hidden">Filter journal</span><select value={journalFilter} onChange={event => onJournalFilterChange?.(event.target.value)}><option>All Journals</option><option>J. Cancer Research</option><option>Cardiovascular Horizons</option></select></label><label><span className="visually-hidden">Filter section</span><select value={sectionFilter} onChange={event => onSectionFilterChange?.(event.target.value)}><option>All Sections</option><option>Oncology</option><option>Cardiology</option><option>Neuroscience</option></select></label></div> : <label className="author-portal__search"><Icon name="search" /><span className="visually-hidden">Search manuscripts, IDs, or journals</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={variant === 'reviewer' ? 'Search assigned manuscripts...' : 'Search manuscripts, IDs, or journals...'} /></label>}
+        {variant === 'editor' ? <div className="author-portal__filters"><label><span className="visually-hidden">Filter journal</span><select value={journalFilter} onChange={event => onJournalFilterChange?.(event.target.value)}><option>All Journals</option>{(journalOptions ?? ['J. Cancer Research', 'Cardiovascular Horizons']).map((option) => <option key={option}>{option}</option>)}</select></label>{showSectionFilter && <label><span className="visually-hidden">Filter section</span><select value={sectionFilter} onChange={event => onSectionFilterChange?.(event.target.value)}><option>All Sections</option><option>Oncology</option><option>Cardiology</option><option>Neuroscience</option></select></label>}</div> : <label className="author-portal__search"><Icon name="search" /><span className="visually-hidden">Search manuscripts, IDs, or journals</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={variant === 'reviewer' ? 'Search assigned manuscripts...' : 'Search manuscripts, IDs, or journals...'} /></label>}
         <div className="author-portal__actions"><button type="button" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggleTheme}><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d={theme === 'dark' ? 'M12 3a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Zm0 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm0 3a1 1 0 0 1-1-1v-1a1 1 0 1 1 2 0v1a1 1 0 0 1-1 1ZM3 12a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm15 0a1 1 0 0 1 1-1h1a1 1 0 0 1 1 2h-1a1 1 0 0 1-1-1Z' : 'M9.37 5.51a7 7 0 0 0 9.12 9.12A9 9 0 1 1 9.37 5.5Z'} /></svg></button><span className="author-portal__avatar author-portal__avatar--small" role="img" aria-label={variant === 'author' ? userName : variant === 'editor' ? 'Dr. Elena Rostova' : 'Reviewer account'}>{variant === 'author' ? userAvatar ? <img src={userAvatar} alt="" /> : userName.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'A' : variant === 'editor' ? <img src="/images/avatar-elena.jpg" alt="" /> : 'RV'}</span></div>
       </header>
       <main id="main-content" className="author-portal__content">{children}</main>
