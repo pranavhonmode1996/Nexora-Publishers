@@ -5,8 +5,9 @@ import { getAuthorApiUser } from '@/lib/server/author-api';
 export const runtime = 'nodejs';
 
 export async function GET() {
-  const { userId, response } = await getAuthorApiUser();
-  if (!userId) return response;
+  const auth = await getAuthorApiUser();
+  if (!auth.ok) return auth.response;
+  const { userId } = auth;
   try {
     const unreadCount = await getUnreadCount(userId);
     return NextResponse.json({ unreadCount }, { headers: { 'Cache-Control': 'private, no-store' } });

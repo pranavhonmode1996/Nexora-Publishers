@@ -1,0 +1,37 @@
+.author-submissions { display:grid;gap:16px;color:#263330; }
+.author-submissions__heading { display:flex;align-items:center;justify-content:space-between;gap:16px; }
+.author-submissions__heading .eyebrow { margin:0 0 5px;color:#697a75;font-size:10px;font-weight:700;letter-spacing:.1em; }
+.author-submissions__heading h1 { margin:0;font:700 clamp(24px,3vw,32px)/1.2 var(--font-display),Georgia,serif; }
+.author-submissions__heading p:last-child { margin:6px 0 0;color:#6c7c77;font-size:13px; }
+.author-submissions__primary { display:inline-flex;min-height:40px;align-items:center;padding:0 14px;border-radius:8px;color:#fff;background:var(--primary);font-size:12px;font-weight:700;text-decoration:none; }
+.author-submissions__panel { min-width:0;padding:16px;border:1px solid #e1e9e6;border-radius:11px;background:#fff; }
+.author-submissions__filters { display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,210px) minmax(170px,210px);gap:10px;margin-bottom:14px; }
+.author-submissions__filters input,.author-submissions__filters select { width:100%;min-height:40px;padding:0 11px;border:1px solid #cbd7d4;border-radius:8px;color:#35423e;background:#fff;font:400 12px var(--font-body),Arial,sans-serif; }
+.author-submissions__filters input:focus,.author-submissions__filters select:focus { outline:2px solid var(--primary);outline-offset:2px; }
+.author-submissions__table-wrap { overflow:auto; }
+.author-submissions__table-wrap table { width:100%;min-width:760px;border-collapse:collapse;text-align:left; }
+.author-submissions__table-wrap thead { background:#f5f8f7; }
+.author-submissions__table-wrap th,.author-submissions__table-wrap td { padding:11px 10px;border-bottom:1px solid #edf1f0;font-size:12px; }
+.author-submissions__table-wrap thead th { color:#74807d;font-size:10px;letter-spacing:.04em;text-transform:uppercase; }
+.author-submissions__table-wrap tbody th { max-width:310px;color:#293431;font-weight:650; }
+.author-submissions__table-wrap tbody th a { color:inherit;text-decoration:none; }
+.author-submissions__table-wrap tbody th small { display:block;margin-top:4px;color:#84918d;font-size:10px;font-weight:500; }
+.author-submissions__table-wrap tbody td { color:#65716e; }
+.author-submissions__status { display:inline-block;padding:4px 8px;border-radius:999px;background:#e2f1fa;color:#176b99;font-size:10px;font-weight:700;white-space:nowrap; }
+.author-submissions__status--revision-requested { color:#98520b;background:#fff0dc; }
+.author-submissions__status--accepted,.author-submissions__status--published { color:#267049;background:#e4f4e9; }
+.author-submissions__status--draft,.author-submissions__status--withdrawn,.author-submissions__status--rejected { color:#5c6864;background:#eef1f0; }
+.author-submissions__actions { display:flex;flex-wrap:wrap;gap:7px; }
+.author-submissions__actions a,.author-submissions__actions button { padding:0;border:0;color:var(--primary);background:transparent;font:600 11px var(--font-body),Arial,sans-serif;text-decoration:none;cursor:pointer; }
+.author-submissions__actions button:disabled { opacity:.55;cursor:wait; }
+.author-submissions__empty { display:grid;min-height:140px;place-content:center;justify-items:center;gap:6px;color:#74807d;text-align:center; }
+.author-submissions__empty strong { color:#263330;font-size:13px; }
+.author-submissions__empty span,.author-submissions__empty a { font-size:11px; }
+.author-submissions__empty a { color:var(--primary);font-weight:700;text-decoration:none; }
+.author-submissions__notice { margin:12px 0 0;padding:10px;border-radius:8px;color:#245744;background:#e4f4ed;font-size:12px; }
+.author-submissions__pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;color:#74807d;font-size:11px; }
+.author-submissions__pagination nav { display:flex;align-items:center;gap:5px; }
+.author-submissions__pagination a { padding:6px 8px;border-radius:6px;color:#50635f;text-decoration:none; }
+.author-submissions__pagination a[aria-current='page'] { color:#fff;background:var(--primary); }
+.author-submissions__pagination a[aria-disabled='true'] { opacity:.45;pointer-events:none; }
+@media(max-width:720px) { .author-submissions__heading { align-items:flex-start;flex-direction:column; }.author-submissions__filters { grid-template-columns:1fr; }.author-submissions__pagination { align-items:flex-start;flex-direction:column; }.author-submissions__pagination nav { max-width:100%;overflow:auto; } }

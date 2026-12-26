@@ -5,8 +5,9 @@ import { getAuthorApiUser } from '@/lib/server/author-api';
 export const runtime = 'nodejs';
 
 export async function POST() {
-  const { userId, response } = await getAuthorApiUser();
-  if (!userId) return response;
+  const auth = await getAuthorApiUser();
+  if (!auth.ok) return auth.response;
+  const { userId } = auth;
   try {
     await markAllAuthorNotificationsRead(userId);
     return NextResponse.json({ ok: true });

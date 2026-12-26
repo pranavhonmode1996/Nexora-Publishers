@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { getFirebaseAdminDatabase } from '@/lib/firebase/admin';
+import { getFirebaseAdminStorage } from '@/lib/firebase/admin';
 
 export const MANUSCRIPT_STATUSES = [
   'DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'ACCEPTED', 'REJECTED', 'PUBLISHED', 'WITHDRAWN',
@@ -22,6 +23,10 @@ export type AuthorManuscript = {
   updatedAt: number;
   submittedAt: number | null;
   decisionAt: number | null;
+  membershipId: string;
+  language: string;
+  requirements: boolean[];
+  authors: string[];
   files: AuthorManuscriptFile[];
   history: AuthorActivity[];
 };
@@ -74,6 +79,12 @@ export type AuthorSubmissionFilters = {
 
 const VALID_STATUSES = new Set<string>(MANUSCRIPT_STATUSES);
 const DEFAULT_SORT: SortOption = 'updatedAt_desc';
+const DEFAULT_JOURNALS = [
+  { id: 'journal-of-cancer-research-reviews-reports', name: 'Journal of Cancer Research Reviews & Reports' },
+  { id: 'cardiovascular-horizons-trials', name: 'Cardiovascular Horizons & Trials' },
+  { id: 'applied-neural-engineering', name: 'Applied Neural Engineering' },
+  { id: 'earth-climate-systems', name: 'Earth & Climate Systems' },
+];
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -148,6 +159,10 @@ function mapManuscript(id: string, raw: unknown, journalNames: Map<string, strin
     updatedAt: time(item.updatedAt, time(item.createdAt)),
     submittedAt: item.submittedAt == null ? null : time(item.submittedAt),
     decisionAt: item.decisionAt == null ? null : time(item.decisionAt),
+    membershipId: text(item.membershipId),
+    language: text(item.language),
+    requirements: Array.isArray(item.requirements) ? item.requirements.map(Boolean) : [],
+    authors: Array.isArray(item.authors) ? item.authors.filter((author): author is string => typeof author === 'string') : [],
     files: mapFiles(item.files),
     history: [] as AuthorActivity[],
   };
@@ -156,7 +171,8 @@ function mapManuscript(id: string, raw: unknown, journalNames: Map<string, strin
 
 async function getJournalNames() {
   const snapshot = await getFirebaseAdminDatabase().ref('journals').get();
-  return new Map(Object.entries(record(snapshot.val())).map(([id, value]) => [id, text(record(value).name, id)]));
+  const items = Object.entries(record(snapshot.val())).map(([id, value]) => [id, text(record(value).name, id)] as const);
+  return new Map(items.length ? items : DEFAULT_JOURNALS.map(({ id, name }) => [id, name] as const));
 }
 
 async function getManuscriptsMap(userId: string) {
@@ -287,6 +303,145 @@ export async function getAuthorSubmission(userId: string, submissionId: string) 
   return mapManuscript(submissionId, snapshot.val(), journals);
 }
 
+export type SaveAuthorDraftInput = {
+  draftId?: string;
+  journalName: string;
+  articleType: string;
+  membershipId: string;
+  language: string;
+  requirements: boolean[];
+  title: string;
+  abstract: string;
+  keywords: string[];
+  authors: string[];
+};
+
+export async function saveAuthorDraft(userId: string, input: SaveAuthorDraftInput) {
+  const db = getFirebaseAdminDatabase();
+  const journalSnapshot = await db.ref('journals').get();
+  const storedJournals = Object.entries(record(journalSnapshot.val())).filter(([, raw]) => {
+    const journal = record(raw);
+    return journal.isActive !== false;
+  });
+  const journalEntry = storedJournals.find(([, raw]) => text(record(raw).name).toLocaleLowerCase() === input.journalName.toLocaleLowerCase());
+  const defaultJournal = DEFAULT_JOURNALS.find(({ name }) => name.toLocaleLowerCase() === input.journalName.toLocaleLowerCase());
+  const journalId = journalEntry?.[0] || defaultJournal?.id;
+  const journalName = journalEntry ? text(record(journalEntry[1]).name) : defaultJournal?.name;
+  if (!journalId || !journalName) throw new Error('Choose an available journal.');
+  const itemRef = input.draftId
+    ? db.ref(`users/${userId}/manuscripts/${input.draftId}`)
+    : db.ref(`users/${userId}/manuscripts`).push();
+  if (!itemRef.key) throw new Error('Could not allocate a draft identifier.');
+  let manuscriptNumber = `NXP-${new Date().getUTCFullYear()}-${itemRef.key.slice(-6).toUpperCase()}`;
+  const currentSnapshot = await itemRef.get();
+  if (currentSnapshot.exists()) {
+    const current = record(currentSnapshot.val());
+    if (status(current.status) !== 'DRAFT') throw new Error('Only draft manuscripts can be edited.');
+    manuscriptNumber = text(current.manuscriptNumber, manuscriptNumber);
+  }
+  const now = Date.now();
+  const currentValue = record(currentSnapshot.val());
+  const value = {
+    ...currentValue,
+    manuscriptNumber,
+    title: input.title.trim(),
+    abstract: input.abstract.trim(),
+    keywords: input.keywords.map((keyword) => keyword.trim()).filter(Boolean),
+    articleType: input.articleType,
+    status: 'DRAFT' satisfies ManuscriptStatus,
+    journalId,
+    journalName,
+    membershipId: input.membershipId.trim(),
+    language: input.language,
+    requirements: input.requirements,
+    authors: input.authors.map((author) => author.trim()).filter(Boolean),
+    createdAt: time(currentValue.createdAt, now),
+    updatedAt: now,
+    submittedAt: currentValue.submittedAt ?? null,
+    decisionAt: currentValue.decisionAt ?? null,
+    files: record(currentValue.files),
+    statusHistory: record(currentValue.statusHistory),
+  };
+  await itemRef.set(value);
+  return mapManuscript(itemRef.key, value, new Map([[journalId, journalName]]));
+}
+
+export async function addAuthorManuscriptFile(userId: string, submissionId: string, input: Omit<AuthorManuscriptFile, 'id'>) {
+  const db = getFirebaseAdminDatabase();
+  const ref = db.ref(`users/${userId}/manuscripts/${submissionId}`);
+  const snapshot = await ref.get();
+  if (!snapshot.exists()) return null;
+  const current = record(snapshot.val());
+  if (status(current.status) !== 'DRAFT') return null;
+  const fileRef = ref.child('files').push();
+  if (!fileRef.key) throw new Error('Could not allocate a file identifier.');
+  const value = { ...input, uploadedAt: input.uploadedAt || Date.now() };
+  await fileRef.set(value);
+  await ref.update({ updatedAt: Date.now() });
+  return { ...value, id: fileRef.key } satisfies AuthorManuscriptFile;
+}
+
+export async function getAuthorManuscriptFile(userId: string, submissionId: string, fileId: string) {
+  const fileSnapshot = await getFirebaseAdminDatabase()
+    .ref(`users/${userId}/manuscripts/${submissionId}/files/${fileId}`).get();
+  if (!fileSnapshot.exists()) return null;
+  const value = record(fileSnapshot.val());
+  return {
+    id: fileId,
+    fileName: text(value.fileName),
+    fileUrl: text(value.fileUrl),
+    fileType: text(value.fileType),
+    fileSize: Number(value.fileSize) || 0,
+    version: Number(value.version) || 1,
+    uploadedAt: time(value.uploadedAt),
+  } satisfies AuthorManuscriptFile;
+}
+
+export async function submitAuthorDraft(userId: string, submissionId: string) {
+  const db = getFirebaseAdminDatabase();
+  const ref = db.ref(`users/${userId}/manuscripts/${submissionId}`);
+  const snapshot = await ref.get();
+  if (!snapshot.exists()) return null;
+  const current = record(snapshot.val());
+  if (status(current.status) !== 'DRAFT') return null;
+  const abstract = text(current.abstract).trim();
+  const requirements = Array.isArray(current.requirements) ? current.requirements.map(Boolean) : [];
+  if (!text(current.title).trim() || !abstract || Object.keys(record(current.files)).length === 0) {
+    throw new Error('A title, abstract, and manuscript file are required to submit.');
+  }
+  if (abstract.split(/\s+/).length > 250) throw new Error('Keep the abstract within 250 words before continuing.');
+  if (requirements.length !== 3 || requirements.some((value) => !value)) {
+    throw new Error('Confirm each submission requirement before continuing.');
+  }
+  const now = Date.now();
+  const updated = {
+    ...current,
+    status: 'SUBMITTED' satisfies ManuscriptStatus,
+    submittedAt: now,
+    updatedAt: now,
+    statusHistory: {
+      ...record(current.statusHistory),
+      [db.ref().push().key!]: {
+        fromStatus: 'DRAFT',
+        toStatus: 'SUBMITTED',
+        note: 'Manuscript submitted by author.',
+        changedById: userId,
+        createdAt: now,
+      },
+    },
+  };
+  await ref.set(updated);
+  const notificationRef = db.ref(`users/${userId}/notifications`).push();
+  await notificationRef.set({
+    title: 'Manuscript submitted',
+    message: `${text(current.manuscriptNumber, submissionId)} was submitted successfully.`,
+    href: `/dashboard/author/submissions/${submissionId}`,
+    isRead: false,
+    createdAt: now,
+  });
+  return mapManuscript(submissionId, updated, await getJournalNames());
+}
+
 export async function changeAuthorSubmissionStatus(
   userId: string,
   submissionId: string,
@@ -338,8 +493,21 @@ export async function deleteAuthorDraft(userId: string, submissionId: string) {
   const ref = getFirebaseAdminDatabase().ref(`users/${userId}/manuscripts/${submissionId}`);
   const snapshot = await ref.get();
   if (!snapshot.exists()) return 'NOT_FOUND' as const;
-  if (status(record(snapshot.val()).status) !== 'DRAFT') return 'FORBIDDEN' as const;
-  await ref.remove();
+  const current = record(snapshot.val());
+  if (status(current.status) !== 'DRAFT') return 'FORBIDDEN' as const;
+  const transaction = await ref.transaction((value) => {
+    if (!value || status(record(value).status) !== 'DRAFT') return;
+    return null;
+  });
+  if (!transaction.committed) {
+    const latest = await ref.get();
+    return latest.exists() ? 'FORBIDDEN' as const : 'NOT_FOUND' as const;
+  }
+  const bucket = getFirebaseAdminStorage().bucket();
+  await Promise.all(mapFiles(current.files).map(async (file) => {
+    if (!file.fileUrl.startsWith(`gs://${bucket.name}/`)) return;
+    await bucket.file(file.fileUrl.slice(`gs://${bucket.name}/`.length)).delete({ ignoreNotFound: true });
+  }));
   return 'DELETED' as const;
 }
 

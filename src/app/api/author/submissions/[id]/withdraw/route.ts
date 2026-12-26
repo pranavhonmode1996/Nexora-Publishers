@@ -9,8 +9,9 @@ const idSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/);
 const requestSchema = z.object({ note: z.string().trim().max(500).optional().default('Author requested withdrawal.') });
 
 export async function POST(request: NextRequest, context: RouteContext<'/api/author/submissions/[id]/withdraw'>) {
-  const { userId, response } = await getAuthorApiUser();
-  if (!userId) return response;
+  const auth = await getAuthorApiUser();
+  if (!auth.ok) return auth.response;
+  const { userId } = auth;
   const params = await context.params;
   const parsedId = idSchema.safeParse(params.id);
   if (!parsedId.success) return NextResponse.json({ error: 'Submission not found.' }, { status: 404 });
