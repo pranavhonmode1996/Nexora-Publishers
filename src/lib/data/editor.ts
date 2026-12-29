@@ -20,6 +20,7 @@ export type EditorialDecisionRecord = EditorialDecisionDraft & { decidedAt: numb
 export type EditorialDecisionData = { submission: EditorialSubmission; reports: EditorialReviewReport[]; draft: EditorialDecisionDraft | null; decision: EditorialDecisionRecord | null };
 
 export type EditorialFile = { id: string; fileName: string; fileSize: number; fileType: string };
+export type ProductionStage = 'COPYEDITING' | 'TYPESETTING' | 'AUTHOR_PROOF' | 'READY_TO_PUBLISH' | 'PUBLISHED';
 
 export type EditorialSubmission = {
   id: string;
@@ -38,6 +39,7 @@ export type EditorialSubmission = {
   authorEmail: string;
   files: EditorialFile[];
   reviewReportCount: number;
+  productionStage: ProductionStage | null;
 };
 
 export type EligibleReviewer = {
@@ -84,6 +86,12 @@ function manuscriptStatus(value: unknown): ManuscriptStatus {
   return typeof value === 'string' && allowed.includes(value as ManuscriptStatus) ? value as ManuscriptStatus : 'DRAFT';
 }
 
+function productionStage(value: unknown): ProductionStage | null {
+  return ['COPYEDITING', 'TYPESETTING', 'AUTHOR_PROOF', 'READY_TO_PUBLISH', 'PUBLISHED'].includes(String(value))
+    ? value as ProductionStage
+    : null;
+}
+
 function mapSubmission(id: string, ownerId: string, raw: unknown, profileRaw: unknown): EditorialSubmission {
   const item = record(raw);
   const profile = record(profileRaw);
@@ -113,18 +121,20 @@ function mapSubmission(id: string, ownerId: string, raw: unknown, profileRaw: un
     authorEmail: string(profile.email),
     files,
     reviewReportCount: Object.keys(record(item.reviewReports)).length,
+    productionStage: productionStage(record(item.production).stage),
   };
 }
 
-function visibleInEditorialPipeline(submission: EditorialSubmission) {
-  return ['SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'ACCEPTED', 'REJECTED'].includes(submission.status);
+function visibleInEditorialPipeline(submission: EditorialSubmission, includePublished = false) {
+  return ['SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'ACCEPTED', 'REJECTED'].includes(submission.status)
+    || (includePublished && submission.status === 'PUBLISHED');
 }
 
 async function getUsersSnapshot() {
   return getFirebaseAdminDatabase().ref('users').get();
 }
 
-export async function getEditorialSubmissions(): Promise<EditorialSubmission[]> {
+export async function getEditorialSubmissions(options: { includePublished?: boolean } = {}): Promise<EditorialSubmission[]> {
   const snapshot = await getUsersSnapshot();
   const users = record(snapshot.val());
   const ownersWithSubmissions = Object.entries(users).filter(([, rawUser]) => Object.keys(record(record(rawUser).manuscripts)).length > 0);
@@ -139,7 +149,7 @@ export async function getEditorialSubmissions(): Promise<EditorialSubmission[]> 
     const profile = profilesByOwner.get(ownerId) ?? {};
     for (const [id, rawSubmission] of Object.entries(record(user.manuscripts))) {
       const submission = mapSubmission(id, ownerId, rawSubmission, profile);
-      if (visibleInEditorialPipeline(submission)) submissions.push(submission);
+      if (visibleInEditorialPipeline(submission, options.includePublished)) submissions.push(submission);
     }
   }
   return submissions.sort((a, b) => b.updatedAt - a.updatedAt);

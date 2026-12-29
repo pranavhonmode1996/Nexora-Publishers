@@ -5,7 +5,7 @@ import type { AdminInvoice, AdminInvoiceAction } from '@/lib/data/admin-billing'
 import './AdminInvoiceManager.scss';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const labels: Record<AdminInvoice['status'], string> = { DUE: 'Due', PAYMENT_REVIEW: 'Payment review', PAID: 'Paid', WAIVED: 'Waived' };
+const labels: Record<AdminInvoice['status'], string> = { DUE: 'Due', PAYMENT_REVIEW: 'Payment review', PAID: 'Paid', WAIVED: 'Waived', CANCELLED: 'Cancelled' };
 type Filter = 'ALL' | AdminInvoice['status'];
 
 function dateLabel(value: number) {
@@ -65,7 +65,7 @@ export function AdminInvoiceManager({ initialInvoices }: { initialInvoices: Admi
       <article><span>Needs payment review</span><strong>{reviewCount}</strong></article>
     </section>
     <section className="admin-invoice-manager__list" aria-labelledby="admin-invoices-title">
-      <div className="admin-invoice-manager__toolbar"><div><h2 id="admin-invoices-title">Firebase invoices</h2><p>Review manually reported payments and manage due invoices.</p></div><label><span className="visually-hidden">Filter invoices by status</span><select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}><option value="ALL">All statuses</option><option value="DUE">Due</option><option value="PAYMENT_REVIEW">Payment review</option><option value="PAID">Paid</option><option value="WAIVED">Waived</option></select></label></div>
+      <div className="admin-invoice-manager__toolbar"><div><h2 id="admin-invoices-title">Firebase invoices</h2><p>Review manually reported payments and manage due invoices.</p></div><label><span className="visually-hidden">Filter invoices by status</span><select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}><option value="ALL">All statuses</option><option value="DUE">Due</option><option value="PAYMENT_REVIEW">Payment review</option><option value="PAID">Paid</option><option value="WAIVED">Waived</option><option value="CANCELLED">Cancelled</option></select></label></div>
       {notice && <p className={`admin-invoice-manager__notice${noticeIsError ? ' is-error' : ''}`} role={noticeIsError ? 'alert' : 'status'}>{notice}</p>}
       <div className="admin-invoice-manager__table-wrap"><table><caption className="visually-hidden">Invoices and payment verification state</caption><thead><tr><th scope="col">Invoice and payer</th><th scope="col">Description</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Reference</th><th scope="col">Created</th><th scope="col">Review</th></tr></thead><tbody>
         {visibleInvoices.map((invoice) => <tr key={invoice.id}>
@@ -93,7 +93,7 @@ export function AdminInvoiceManager({ initialInvoices }: { initialInvoices: Admi
           <button type="button" className="is-quiet" disabled={busy} onClick={() => setSelectedId('')}>Close</button>
         </div>
       </>}
-      {(selected.status === 'PAID' || selected.status === 'WAIVED') && <div className="admin-invoice-manager__actions"><span>Current status: {labels[selected.status]}</span><button type="button" className="is-quiet" onClick={() => setSelectedId('')}>Close</button></div>}
+      {(selected.status === 'PAID' || selected.status === 'WAIVED' || selected.status === 'CANCELLED') && <div className="admin-invoice-manager__actions"><span>Current status: {labels[selected.status]}</span><button type="button" className="is-quiet" onClick={() => setSelectedId('')}>Close</button></div>}
     </section>}
   </div>;
 }

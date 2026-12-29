@@ -7,7 +7,7 @@ import './InvoicesPayments.scss';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const statusLabels: Record<AuthorInvoice['status'], string> = {
-  DUE: 'Due', PAYMENT_REVIEW: 'Payment review', PAID: 'Paid', WAIVED: 'Waived',
+  DUE: 'Due', PAYMENT_REVIEW: 'Payment review', PAID: 'Paid', WAIVED: 'Waived', CANCELLED: 'Cancelled',
 };
 
 export function InvoicesPayments({ initialInvoices }: { initialInvoices: AuthorInvoice[] }) {

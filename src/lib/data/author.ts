@@ -293,6 +293,25 @@ export async function getActivityTimeline(userId: string, limit = 10) {
 }
 
 export async function getAuthorMembership(userId: string) {
+  const firestore = getFirebaseAdminFirestore();
+  const userSnapshot = await firestore.collection('users').doc(userId).get();
+  const user = record(userSnapshot.data());
+  const membershipRef = text(record(user.membership).activeMembershipId);
+  if (membershipRef) {
+    const membershipSnapshot = await firestore.collection('memberships').doc(membershipRef).get();
+    if (membershipSnapshot.exists) {
+      const value = record(membershipSnapshot.data());
+      return {
+        id: text(value.membershipId),
+        planName: text(value.planName),
+        status: text(value.status),
+        expiresAt: time(value.expiresAt),
+        benefits: Array.isArray(value.benefits) ? value.benefits.filter((item): item is string => typeof item === 'string') : [],
+      };
+    }
+  }
+
+  // Keep older memberships visible while records are migrated from Realtime Database.
   const snapshot = await getFirebaseAdminDatabase().ref(`users/${userId}/membership`).get();
   if (!snapshot.exists()) return null;
   const value = record(snapshot.val());

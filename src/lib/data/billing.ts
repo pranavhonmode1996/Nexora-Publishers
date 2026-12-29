@@ -2,7 +2,7 @@ import 'server-only';
 
 import { getFirebaseAdminFirestore } from '@/lib/firebase/admin';
 
-export type InvoiceStatus = 'DUE' | 'PAYMENT_REVIEW' | 'PAID' | 'WAIVED';
+export type InvoiceStatus = 'DUE' | 'PAYMENT_REVIEW' | 'PAID' | 'WAIVED' | 'CANCELLED';
 export type AuthorInvoice = {
   id: string;
   invoiceNumber: string;
@@ -22,7 +22,7 @@ function amount(value: unknown) {
 }
 
 function status(value: unknown): InvoiceStatus {
-  return value === 'PAID' || value === 'WAIVED' || value === 'PAYMENT_REVIEW' ? value : 'DUE';
+  return value === 'PAID' || value === 'WAIVED' || value === 'PAYMENT_REVIEW' || value === 'CANCELLED' ? value : 'DUE';
 }
 
 export async function getAuthorInvoices(userId: string): Promise<AuthorInvoice[]> {
