@@ -20,6 +20,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const result = await advanceProductionStage({ ...parsed.data, adminId: auth.userId });
     if (result.result === 'NOT_FOUND') return NextResponse.json({ error: 'Accepted manuscript not found.' }, { status: 404 });
+    if (result.result === 'ASSIGNED_TO_ISSUE') return NextResponse.json({ error: 'This article is assigned to a publication issue. Publish it from Issues & Publication.' }, { status: 409 });
     if (result.result === 'CONFLICT') return NextResponse.json({ error: 'This manuscript changed. Refresh the production list and try again.' }, { status: 409 });
     return NextResponse.json({ ok: true, stage: result.stage }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {

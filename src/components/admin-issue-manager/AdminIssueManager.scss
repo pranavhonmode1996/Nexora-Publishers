@@ -1,0 +1,48 @@
+.admin-issue-manager { display: grid; gap: 15px; }
+.admin-issue-manager__create,.admin-issue-manager__workspace { border: 1px solid #dfe9e6; border-radius: 13px; background: #fff; }
+.admin-issue-manager__create { display: grid; gap: 14px; padding: 18px; }
+.admin-issue-manager__create h2,.admin-issue-manager__list h2,.admin-issue-manager__detail h2 { margin: 4px 0; color: #243632; font-size: 17px; }
+.admin-issue-manager__create p,.admin-issue-manager__detail header p { margin: 5px 0 0; color: #73817d; font-size: 11px; line-height: 1.5; }
+.admin-issue-manager__eyebrow { color: #00645e; font: 700 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.admin-issue-manager__create form { display: grid; grid-template-columns: 1.2fr .5fr .5fr 1.2fr auto; align-items: end; gap: 10px; }
+.admin-issue-manager label { display: grid; gap: 5px; color: #50635e; font-size: 10px; font-weight: 650; }
+.admin-issue-manager input,.admin-issue-manager select { width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid #d4e0dc; border-radius: 7px; color: #263a36; background: #fff; font: 500 11px var(--font-body), Arial, sans-serif; }
+.admin-issue-manager button { min-height: 35px; padding: 8px 12px; border: 1px solid #d0dfda; border-radius: 8px; color: #145c55; background: #fff; font: 650 10px/1.25 var(--font-body), Arial, sans-serif; cursor: pointer; }
+.admin-issue-manager button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-issue-manager__create form > button,.admin-issue-manager__actions > button,.admin-issue-manager__actions form > button,.admin-issue-manager__publish > button,.admin-issue-manager__publish button:not(.is-quiet) { border-color: #00645e; color: #fff; background: #00645e; }
+.admin-issue-manager__notice { margin: 0; padding: 10px 12px; border-radius: 8px; color: #145c50; background: #e9f5f0; font-size: 12px; }
+.admin-issue-manager__notice.is-error { color: #8b2634; background: #fff0f1; }
+.admin-issue-manager__workspace { display: grid; grid-template-columns: minmax(220px,.75fr) minmax(0,1.65fr); overflow: hidden; }
+.admin-issue-manager__list { padding: 15px; border-right: 1px solid #e7eeeb; }
+.admin-issue-manager__list h2 { margin: 0 0 10px; font-size: 14px; }
+.admin-issue-manager__list > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; text-align: left; }
+.admin-issue-manager__list > button.is-selected { border-color: #b8d8cf; background: #f0f8f5; }
+.admin-issue-manager__list > button > span:first-child { display: grid; gap: 4px; }
+.admin-issue-manager__list strong { color: #324540; font-size: 10px; }
+.admin-issue-manager__list small { color: #788680; font-size: 9px; }
+.admin-issue-manager__status { flex: 0 0 auto; padding: 5px 7px; border-radius: 999px; color: #695321; background: #fff4dc; font-size: 8px; font-weight: 700; }
+.admin-issue-manager__status.is-scheduled { color: #215d86; background: #eaf4fb; }
+.admin-issue-manager__status.is-publishing { color: #60418b; background: #f2edfa; }
+.admin-issue-manager__status.is-published { color: #17654f; background: #e5f3ed; }
+.admin-issue-manager__detail { min-width: 0; padding: 18px; }
+.admin-issue-manager__detail > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 13px; border-bottom: 1px solid #e8eeec; }
+.admin-issue-manager__detail header h2 { font-size: 16px; }
+.admin-issue-manager__articles { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.admin-issue-manager__articles li { display: grid; grid-template-columns: 28px minmax(0,1fr); align-items: start; gap: 8px; padding: 11px 0; border-bottom: 1px solid #edf1ef; }
+.admin-issue-manager__articles li > span { color: #00645e; font: 700 10px ui-monospace,monospace; }
+.admin-issue-manager__articles li div { display: grid; gap: 4px; }
+.admin-issue-manager__articles strong { color: #2c3e39; font-size: 11px; line-height: 1.5; }
+.admin-issue-manager__articles small { color: #798580; font-size: 9px; }
+.admin-issue-manager__actions { display: flex; align-items: end; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.admin-issue-manager__actions > label,.admin-issue-manager__actions form { display: grid; min-width: 160px; flex: 1; gap: 6px; }
+.admin-issue-manager__actions form { grid-template-columns: minmax(0,1fr) auto; align-items: end; }
+.admin-issue-manager__actions form label { min-width: 120px; }
+.admin-issue-manager__publish { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; padding: 12px; border-radius: 9px; background: #f4f8f6; }
+.admin-issue-manager__publish p,.admin-issue-manager__published { margin: 0; color: #52645e; font-size: 11px; }
+.admin-issue-manager__publish [role="group"] { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.admin-issue-manager__publish [role="group"] span { color: #52645e; font-size: 10px; }
+.admin-issue-manager__publish button.is-quiet { border: 0; background: transparent; }
+.admin-issue-manager__empty,.admin-issue-manager__empty-state,.admin-issue-manager__list > p { color: #76847f; font-size: 11px; }
+.admin-issue-manager__footnote { margin: 0; color: #788680; font-size: 10px; }
+@media (max-width: 880px) { .admin-issue-manager__create form { grid-template-columns: repeat(2,minmax(0,1fr)); }.admin-issue-manager__create form > button { grid-column: 1/-1; }.admin-issue-manager__workspace { grid-template-columns: 1fr; }.admin-issue-manager__list { border-right: 0; border-bottom: 1px solid #e7eeeb; } }
+@media (max-width: 540px) { .admin-issue-manager__create form { grid-template-columns: 1fr; }.admin-issue-manager__actions form { grid-template-columns: 1fr; }.admin-issue-manager__detail { padding: 13px; }.admin-issue-manager__detail > header { flex-direction: column; } }

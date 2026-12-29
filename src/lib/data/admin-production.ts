@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { getFirebaseAdminDatabase } from '@/lib/firebase/admin';
+import { getFirebaseAdminDatabase, getFirebaseAdminFirestore } from '@/lib/firebase/admin';
 import { getEditorialSubmissions, type EditorialSubmission, type ProductionStage } from '@/lib/data/editor';
 
 const stages: ProductionStage[] = ['COPYEDITING', 'TYPESETTING', 'AUTHOR_PROOF', 'READY_TO_PUBLISH', 'PUBLISHED'];
@@ -29,6 +29,10 @@ export async function advanceProductionStage(input: { submissionId: string; admi
   const submissions = await getEditorialSubmissions({ includePublished: true });
   const submission = submissions.find((item) => item.id === input.submissionId);
   if (!submission) return { result: 'NOT_FOUND' as const };
+  if (input.expectedStage === 'READY_TO_PUBLISH') {
+    const assignedIssue = await getFirebaseAdminFirestore().collection('publicationAssignments').doc(input.submissionId).get();
+    if (assignedIssue.exists) return { result: 'ASSIGNED_TO_ISSUE' as const };
+  }
   const ref = getFirebaseAdminDatabase().ref(`users/${submission.ownerId}/manuscripts/${submission.id}`);
   const now = Date.now();
   let previousStage: ProductionStage | null = null;

@@ -2,10 +2,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AdminInvoiceManager } from "@/components/admin-invoice-manager/AdminInvoiceManager";
+import { AdminIssueManager } from "@/components/admin-issue-manager/AdminIssueManager";
 import { AdminMembershipManager } from "@/components/admin-membership-manager/AdminMembershipManager";
 import { AdminProductionManager } from "@/components/admin-production-manager/AdminProductionManager";
 import { AdminUserManager } from "@/components/admin-user-manager/AdminUserManager";
 import type { AdminInvoice } from "@/lib/data/admin-billing";
+import type { AdminIssue, IssueCandidate } from "@/lib/data/admin-issues";
 import type { AdminMembershipApplication } from "@/lib/data/admin-memberships";
 import type { AdminProductionItem } from "@/lib/data/admin-production";
 import type { AdminManagedUser } from "@/lib/data/admin-users";
@@ -173,7 +175,7 @@ const rows = {
   ],
 } as const;
 
-export function AdminWorkspace({ screen, initialUsers = [], initialPageToken = null, currentAdminId = "", initialInvoices = [], initialMemberships = [], initialProduction = [] }: { screen: AdminScreenKey; initialUsers?: AdminManagedUser[]; initialPageToken?: string | null; currentAdminId?: string; initialInvoices?: AdminInvoice[]; initialMemberships?: AdminMembershipApplication[]; initialProduction?: AdminProductionItem[] }) {
+export function AdminWorkspace({ screen, initialUsers = [], initialPageToken = null, currentAdminId = "", initialInvoices = [], initialMemberships = [], initialProduction = [], initialIssues = [], initialIssueCandidates = [] }: { screen: AdminScreenKey; initialUsers?: AdminManagedUser[]; initialPageToken?: string | null; currentAdminId?: string; initialInvoices?: AdminInvoice[]; initialMemberships?: AdminMembershipApplication[]; initialProduction?: AdminProductionItem[]; initialIssues?: AdminIssue[]; initialIssueCandidates?: IssueCandidate[] }) {
   const [message, setMessage] = useState("");
   const [selectedTab, setSelectedTab] = useState("General");
   const [menu, setMenu] = useState(false);
@@ -267,25 +269,17 @@ export function AdminWorkspace({ screen, initialUsers = [], initialPageToken = n
               <p>{info.summary}</p>
             </div>
             <div className="admin-workspace__heading-actions">
-              {["issues", "journals"].includes(screen) && (
+              {screen === "journals" && (
                 <button
                   className="admin-workspace__primary"
                   onClick={() =>
                     action(
-                      screen === "issues"
-                        ? "Issue creation"
-                        : screen === "journals"
-                          ? "Journal creation"
-                          : "User invitation",
+                      "Journal creation",
                     )
                   }
                 >
                   ＋{" "}
-                  {screen === "issues"
-                    ? "Create issue"
-                    : screen === "journals"
-                      ? "Create journal"
-                      : "Invite user"}
+                  Create journal
                 </button>
               )}
               {screen === "finance" && (
@@ -353,64 +347,7 @@ export function AdminWorkspace({ screen, initialUsers = [], initialPageToken = n
               </section>
             </>
           )}
-          {screen === "issues" && (
-            <>
-              <section className="admin-workspace__issue-grid">
-                <article className="admin-workspace__panel">
-                  <h2>Issues</h2>
-                  {rows.issues.map((r) => (
-                    <div className="admin-workspace__list-row" key={r[0]}>
-                      <div>
-                        <b>{r[0]}</b>
-                        <small>{r[2]}</small>
-                      </div>
-                      <span className="admin-workspace__status">{r[1]}</span>
-                      <button onClick={() => action(`${r[0]} management`)}>
-                        Manage
-                      </button>
-                    </div>
-                  ))}
-                </article>
-                <article className="admin-workspace__panel">
-                  <h2>
-                    Vol 15, Issue 1{" "}
-                    <span className="admin-workspace__status">Scheduled</span>
-                  </h2>
-                  <p>Table of contents preview</p>
-                  {[
-                    "Liquid Biopsy Panels in Stage I NSCLC · pp. 1–14",
-                    "Adaptive Dose Escalation Phase II · pp. 15–28",
-                  ].map((x) => (
-                    <div className="admin-workspace__article-row" key={x}>
-                      ⠿ {x}
-                      <button
-                        aria-label={`More actions for ${x}`}
-                        onClick={() => action("Article actions")}
-                      >
-                        ⋮
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    className="admin-workspace__primary"
-                    onClick={() => action("Issue publication")}
-                  >
-                    Publish issue
-                  </button>
-                </article>
-              </section>
-              <section className="admin-workspace__panel">
-                <h2>Unscheduled accepted articles</h2>
-                <div className="admin-workspace__list-row">
-                  <b>CAR-T Persistence in Solid Tumors</b>
-                  <span>Accepted · 3 days ago</span>
-                  <button onClick={() => action("Add to issue")}>
-                    ＋ Add to issue
-                  </button>
-                </div>
-              </section>
-            </>
-          )}
+          {screen === "issues" && <AdminIssueManager initialIssues={initialIssues} initialCandidates={initialIssueCandidates} />}
           {screen === "production" && <AdminProductionManager initialItems={initialProduction} />}
           {screen === "journals" && (
             <>
@@ -663,7 +600,7 @@ export function AdminWorkspace({ screen, initialUsers = [], initialPageToken = n
               </section>
             </>
           )}
-          {!['users', 'finance', 'memberships', 'production'].includes(screen) && <p className="admin-workspace__preview-note">Preview data only. Administrative actions are not connected to a backend.</p>}
+          {!['users', 'finance', 'memberships', 'production', 'issues'].includes(screen) && <p className="admin-workspace__preview-note">Preview data only. Administrative actions are not connected to a backend.</p>}
         </div>
       </main>
     </div>
